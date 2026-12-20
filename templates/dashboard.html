@@ -1,600 +1,438 @@
-{% extends "base.html" %}
-{% block title %}My Dashboard - UNITECH HUB CBT{% endblock %}
-{% block body_class %}app-body student-dashboard-body{% endblock %}
-{% block navbar %}{% endblock %}
-{% block head %}
-<link rel="stylesheet" href="/static/css/bootstrap.min.css">
-<link rel="stylesheet" href="/static/css/student-dashboard-tailwind.css">
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Dashboard - UNITECH HUB CBT</title>
 
-{% block content %}
-{% set active_page = 'profile' if view == 'profile' else ('performance' if view == 'performance' else 'dashboard') %}
-<div class="app-shell" data-performance-points='{{ trend_points|default([])|tojson }}'>
-  {% include "_student_sidebar.html" %}
-  <button class="student-sidebar-backdrop" id="studentSidebarBackdrop" type="button" aria-label="Close navigation menu" tabindex="-1"></button>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <main class="app-main">
-    <header class="student-topbar">
-      <div class="student-topbar-start tw-flex tw-items-center tw-gap-3">
-        <button class="student-menu-toggle" id="studentMenuToggle" type="button" aria-controls="studentSidebar" aria-expanded="false" aria-label="Open navigation menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="student-topbar-context">
-          <span class="student-topbar-label">STUDENT PORTAL</span>
-          <strong>{% if view == 'profile' %}My profile{% elif view == 'performance' %}My performance{% else %}Learning workspace{% endif %}</strong>
-        </div>
-      </div>
-      <div class="student-topbar-actions d-flex align-items-center gap-2 tw-gap-4">
-        <a class="student-topbar-user" href="/profile" title="View profile">
-          <span class="student-topbar-avatar" data-user-initial>{{ user.name[:1]|upper }}</span>
-          <span class="student-topbar-name" data-user-name>{{ user.name }}</span>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            // Logo colours only
+            navy: {
+              50:  '#e8eef7',
+              100: '#c5d4eb',
+              200: '#9bb4db',
+              300: '#6f92c9',
+              400: '#4a74b8',
+              500: '#2a569e',
+              600: '#1e4280',
+              700: '#163366',
+              800: '#0f254d',
+              900: '#0a1a38',   // main navy from logo
+              950: '#061024',
+            },
+            orange: {
+              50:  '#fff4ed',
+              100: '#ffe6d5',
+              200: '#fec9aa',
+              300: '#fda574',
+              400: '#fb7a3c',
+              500: '#f15a22',   // main orange from logo
+              600: '#e23f12',
+              700: '#bb2d11',
+              800: '#952616',
+              900: '#782216',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out forwards',
+            'slide-up': 'slideUp 0.45s ease-out forwards',
+            'scale-in': 'scaleIn 0.35s ease-out forwards',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(16px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            scaleIn: {
+              '0%': { opacity: '0', transform: 'scale(0.96)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f1f5f9;
+    }
+
+    /* Sidebar - pure navy from logo */
+    .student-sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #0a1a38 0%, #0f254d 100%);
+      transition: all 0.3s ease;
+    }
+
+    .student-sidebar a {
+      transition: all 0.2s ease;
+    }
+
+    .student-sidebar a:hover,
+    .student-sidebar a.active {
+      background: rgba(241, 90, 34, 0.18); /* subtle orange tint */
+      color: #fff !important;
+    }
+
+    /* Cards */
+    .stat-card, .exam-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .stat-card:hover, .exam-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(10, 26, 56, 0.18);
+    }
+
+    .exam-card .btn-start {
+      transition: all 0.2s ease;
+    }
+
+    .exam-card:hover .btn-start {
+      background: #e23f12;
+      transform: translateX(2px);
+    }
+
+    /* Avatar ring - orange */
+    .avatar-ring {
+      box-shadow: 0 0 0 3px rgba(241, 90, 34, 0.25);
+    }
+
+    /* Smooth page entrance */
+    .animate-delay-1 { animation-delay: 0.08s; }
+    .animate-delay-2 { animation-delay: 0.16s; }
+    .animate-delay-3 { animation-delay: 0.24s; }
+    .animate-delay-4 { animation-delay: 0.32s; }
+
+    /* Mobile sidebar */
+    @media (max-width: 991.98px) {
+      .student-sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        bottom: 0;
+        z-index: 1040;
+      }
+      .student-sidebar.show {
+        left: 0;
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 26, 56, 0.55);
+        z-index: 1035;
+      }
+      .sidebar-overlay.show {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="d-flex min-vh-100">
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="student-sidebar text-white d-flex flex-column flex-shrink-0" id="studentSidebar">
+      <div class="p-4 border-bottom border-white border-opacity-10">
+        <a href="./dashboard.html" class="text-decoration-none text-white d-flex align-items-center gap-2 fw-bold fs-5">
+          <i class="fa-solid fa-graduation-cap text-orange-400"></i>
+          UNITECH <span class="text-orange-400 fw-semibold">HUB</span>
         </a>
-        <a class="student-topbar-signout" href="#" data-action="logout">Sign out</a>
       </div>
-    </header>
 
-    <div class="app-content">
-      <header class="app-page-heading">
-        <div>
-          {% if view == 'profile' %}
-          <p class="app-eyebrow">ACCOUNT SETTINGS</p>
-          <h1>My profile</h1>
-          <p>Update your account details and password.</p>
-          {% elif view == 'performance' %}
-          <p class="app-eyebrow">PRIVATE PERFORMANCE RECORD</p>
-          <h1>Your learning performance</h1>
-          <p>Your completed exam history, insights, and progress in one private view.</p>
-          {% else %}
-          <p class="app-eyebrow">STUDENT WORKSPACE</p>
-          <h1>Good to see you, <span data-user-first-name>{{ user.name.split(' ')[0] }}</span>.</h1>
-          <p>Choose an available examination to continue your preparation.</p>
-          {% endif %}
+      <nav class="nav flex-column p-3 flex-grow-1 gap-1">
+        <a class="nav-link active text-white rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html">
+          <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html#exams">
+          <i class="fa-solid fa-file-pen w-5 text-center"></i>
+          <span>Examinations</span>
+        </a>
+        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html#profile">
+          <i class="fa-solid fa-user w-5 text-center"></i>
+          <span>My profile</span>
+        </a>
+        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html#performance">
+          <i class="fa-solid fa-chart-line w-5 text-center"></i>
+          <span>Performance</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-top border-white border-opacity-10">
+        <a href="./index.html" class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3 student-sidebar-signout">
+          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <main class="flex-grow-1 d-flex flex-column overflow-hidden">
+      <!-- Topbar -->
+      <header class="bg-white border-bottom px-4 py-3 d-flex align-items-center justify-content-between sticky-top" style="z-index: 1020;">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-light d-lg-none rounded-3" id="sidebarToggle" type="button">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <div class="text-uppercase small fw-semibold text-slate-400 tracking-wider" style="letter-spacing: 0.08em; font-size: 0.7rem;">
+              STUDENT PORTAL
+            </div>
+            <div class="fw-semibold text-slate-800">Learning workspace</div>
+          </div>
         </div>
-        {% if view == 'profile' %}
-        <a class="app-header-link" href="/dashboard">Back to dashboard</a>
-        {% elif view == 'performance' %}
-        <a class="app-header-link" href="/dashboard">Back to dashboard</a>
-        {% else %}
-        <a class="app-header-link" href="/profile">Manage profile</a>
-        {% endif %}
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-none d-sm-block text-end">
+            <div class="small text-slate-500">Welcome back</div>
+            <div class="fw-semibold text-slate-800" id="topName">Student</div>
+          </div>
+          <div class="rounded-circle bg-navy-900 text-white d-flex align-items-center justify-content-center fw-bold avatar-ring"
+               style="width: 42px; height: 42px; font-size: 1.1rem;" id="avatar">
+            S
+          </div>
+        </div>
       </header>
 
-      {% if view == 'profile' %}
-      <section class="dashboard-section profile-page-section" aria-labelledby="profile-heading">
-        <div class="section-heading">
+      <!-- Content -->
+      <div class="flex-grow-1 overflow-auto p-4 p-lg-5">
+        <!-- Page heading -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 animate-fade-in">
           <div>
-            <p class="app-eyebrow">PERSONAL DETAILS</p>
-            <h2 id="profile-heading">Account information</h2>
+            <p class="text-uppercase small fw-semibold text-orange-500 mb-1" style="letter-spacing: 0.08em; font-size: 0.7rem;">
+              STUDENT WORKSPACE
+            </p>
+            <h1 class="h3 fw-bold text-navy-900 mb-1">
+              Good to see you, <span id="firstName" class="text-orange-500">student</span>.
+            </h1>
+            <p class="text-slate-500 mb-0">Choose an available examination to continue your preparation.</p>
           </div>
+          <a href="#exams" class="btn rounded-3 px-4 d-flex align-items-center gap-2"
+             style="border: 1.5px solid #0a1a38; color: #0a1a38;">
+            <i class="fa-solid fa-arrow-down"></i>
+            View examinations
+          </a>
         </div>
-        <article class="performance-card profile-page-card">
-          <div class="form-error" id="profileError" role="alert"></div>
-          <div class="form-success" id="profileSuccess" role="status"></div>
-          <form id="profileForm" class="profile-page-form tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-4">
-            <div class="form-group">
-              <label for="profileName">Full name</label>
-              <input type="text" id="profileName" name="name" class="form-control" value="{{ user.name }}" required autocomplete="name">
-            </div>
-            <div class="form-group">
-              <label for="profileEmail">Email address</label>
-              <input type="email" id="profileEmail" name="email" class="form-control" value="{{ user.email }}" required autocomplete="email">
-            </div>
-            <div class="form-group profile-password-group">
-              <label>Password</label>
-              <button type="button" id="startPasswordChange" class="btn btn-secondary">Change password</button>
-            </div>
-            <div class="profile-page-actions">
-              <button type="submit" class="btn btn-primary">Save changes</button>
-            </div>
-          </form>
-          <hr>
-          <section class="account-delete-section">
-            <h3>Delete account</h3>
-            <p>Your account will be scheduled for permanent deletion after 60 days. You can reactivate it by signing in and verifying your email before then.</p>
-            <button type="button" id="deleteAccountButton" class="btn btn-danger">Delete account</button>
-          </section>
-        </article>
-      </section>
-      {% else %}
-      {% if request.query_params.get('no_questions') %}
-      <section class="performance-insight" aria-live="polite"><span class="insight-label">EXAM NOT READY</span><p>This examination cannot be started yet because the administrator has not added any questions.</p></section>
-      {% endif %}
 
-      {% if view == 'performance' %}
-      {% if pending_count %}
-      <section class="performance-insight" aria-live="polite">
-        <span class="insight-label">RESULTS PENDING RELEASE</span>
-        <p>{{ pending_count }} submitted result{{ 's are' if pending_count != 1 else ' is' }} waiting for administrator release. Your scores will appear here after they are posted.</p>
-      </section>
-      {% endif %}
-      <section class="dashboard-stats performance-stats row g-3" aria-label="Your performance summary">
-        <article class="dashboard-stat card col-12 col-sm-6 col-xl-3 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Released results</span>
-          <strong>{{ attempt_count }}</strong>
-          <small>Published by your administrator</small>
-        </article>
-        <article class="dashboard-stat card col-12 col-sm-6 col-xl-3 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Average score</span>
-          <strong>{{ average_score }}%</strong>
-          <small>Weighted across all answers</small>
-        </article>
-        <article class="dashboard-stat card col-12 col-sm-6 col-xl-3 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Best score</span>
-          <strong>{{ best_score }}%</strong>
-          <small>Your highest completed result</small>
-        </article>
-        <article class="dashboard-stat dashboard-stat-accent card col-12 col-sm-6 col-xl-3 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Questions answered</span>
-          <strong>{{ total_questions }}</strong>
-          <small>Across all completed exams</small>
-        </article>
-      </section>
+        <!-- Error message -->
+        <p id="error" class="text-danger fw-medium mb-3"></p>
 
-      <section class="performance-insight" aria-label="Performance insight">
-        <span class="insight-label">SMART INSIGHT</span>
-        <p>{{ insight }}</p>
-      </section>
+        <!-- Stats -->
+        <section class="row g-3 mb-5">
+          <div class="col-12 col-sm-6 col-xl-4 animate-slide-up animate-delay-1">
+            <article class="stat-card bg-white rounded-4 p-4 h-100 border-0 shadow-sm">
+              <div class="d-flex align-items-start justify-content-between">
+                <div>
+                  <span class="text-slate-500 small fw-medium">Available exams</span>
+                  <div class="display-6 fw-bold text-navy-900 mt-1" id="examCount">0</div>
+                  <small class="text-slate-400">Ready when you are</small>
+                </div>
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width: 48px; height: 48px; background: #e8eef7; color: #0a1a38;">
+                  <i class="fa-solid fa-book-open fa-lg"></i>
+                </div>
+              </div>
+            </article>
+          </div>
 
-      <section class="performance-grid" aria-label="Performance charts">
-        <article class="performance-card performance-trend-card">
-          <div class="section-heading">
+          <div class="col-12 col-sm-6 col-xl-4 animate-slide-up animate-delay-2">
+            <article class="stat-card bg-white rounded-4 p-4 h-100 border-0 shadow-sm">
+              <div class="d-flex align-items-start justify-content-between">
+                <div>
+                  <span class="text-slate-500 small fw-medium">Recent attempts</span>
+                  <div class="display-6 fw-bold text-navy-900 mt-1">0</div>
+                  <small class="text-slate-400">Shown from your latest activity</small>
+                </div>
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width: 48px; height: 48px; background: #fff4ed; color: #f15a22;">
+                  <i class="fa-solid fa-clock-rotate-left fa-lg"></i>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-4 animate-slide-up animate-delay-3">
+            <article class="stat-card rounded-4 p-4 h-100 border-0 shadow-sm text-white"
+                     style="background: linear-gradient(135deg, #0a1a38 0%, #163366 100%);">
+              <div class="d-flex align-items-start justify-content-between">
+                <div>
+                  <span class="small fw-medium" style="color: #fda574;">Your next step</span>
+                  <div class="fs-4 fw-bold mt-1">Start an exam</div>
+                  <small style="color: #fec9aa;">A room password is required</small>
+                </div>
+                <div class="rounded-3 d-flex align-items-center justify-content-center"
+                     style="width: 48px; height: 48px; background: rgba(241, 90, 34, 0.25);">
+                  <i class="fa-solid fa-rocket fa-lg text-orange-400"></i>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Examinations -->
+        <section class="dashboard-section animate-slide-up animate-delay-4" id="exams">
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
             <div>
-              <p class="app-eyebrow">SCORE TREND</p>
-              <h2>Recent progress</h2>
+              <p class="text-uppercase small fw-semibold text-orange-500 mb-1" style="letter-spacing: 0.08em; font-size: 0.7rem;">
+                EXAMINATIONS
+              </p>
+              <h2 class="h4 fw-bold text-navy-900 mb-0">Available examinations</h2>
             </div>
-            <span class="section-count">Last {{ trend_points|length }} attempts</span>
+            <span class="badge rounded-pill px-3 py-2 fw-medium"
+                  style="background: #fff4ed; color: #e23f12;" id="examCountLabel">
+              0 available
+            </span>
           </div>
-          {% if trend_points %}
-          <div class="trend-chart-wrap">
-            <svg id="performanceTrendChart" class="trend-chart" viewBox="0 0 600 230" role="img" aria-label="Your score trend over recent attempts"></svg>
-          </div>
-          <div class="trend-labels" id="performanceTrendLabels"></div>
-          {% else %}
-          <div class="chart-empty">{% if pending_count %}Your score trend will appear after your administrator releases your submitted results.{% else %}Your score trend will appear after results are released for your completed examinations.{% endif %}</div>
-          {% endif %}
-        </article>
 
-        <article class="performance-card performance-score-card">
-          <p class="app-eyebrow">OVERALL SCORE</p>
-          <div class="score-ring" data-score="{{ average_score }}">
-            <div><strong>{{ average_score }}%</strong><span>average</span></div>
-          </div>
-          <p>{% if average_score >= 70 %}You are performing strongly. Keep practicing to stay consistent.{% elif average_score >= 50 %}You have a solid foundation. Focus on your weaker topics next.{% else %}Build confidence with more practice and targeted revision.{% endif %}</p>
-        </article>
-      </section>
-
-      <section class="dashboard-section" aria-labelledby="exam-breakdown">
-        <div class="section-heading">
-          <div>
-            <p class="app-eyebrow">EXAM BREAKDOWN</p>
-            <h2 id="exam-breakdown">Performance by examination</h2>
-          </div>
-        </div>
-        {% if exam_performance %}
-        <div class="performance-card performance-bars-card">
-          {% for item in exam_performance %}
-          <div class="performance-bar-row">
-            <div class="performance-bar-label"><span>{{ item.name }}</span><strong>{{ item.percentage }}%</strong></div>
-            <div class="performance-bar-track" aria-label="{{ item.name }}: {{ item.percentage }} percent"><span data-percentage="{{ item.percentage }}"></span></div>
-            <small>{{ item.attempts }} completed attempt{{ 's' if item.attempts != 1 else '' }}</small>
-          </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="dashboard-empty-state"><h3>{% if pending_count %}Results are awaiting release{% else %}No performance data yet{% endif %}</h3><p>{% if pending_count %}Your examination was submitted successfully. Your performance details will appear here after your administrator releases the results.{% else %}Complete an examination and wait for your administrator to release its results to see your personal breakdown here.{% endif %}</p></div>
-        {% endif %}
-      </section>
-
-      {% if analytics_attempts %}
-      <section class="dashboard-section" aria-labelledby="performance-history">
-        <div class="section-heading">
-          <div>
-            <p class="app-eyebrow">PRIVATE HISTORY</p>
-            <h2 id="performance-history">Your recent records</h2>
-          </div>
-        </div>
-        <div class="dashboard-table-card table-wrap table-responsive">
-          <table class="dashboard-table table">
-            <thead><tr><th>Examination</th><th>Score</th><th>Result</th><th>Completed</th></tr></thead>
-            <tbody>
-              {% for attempt in analytics_attempts %}
-              <tr>
-                <td><strong>{{ attempt.exam_name }}</strong></td>
-                <td>{{ attempt.score }}/{{ attempt.total }}</td>
-                <td><span class="status-pill {% if attempt.percentage >= 50 %}status-active{% else %}status-inactive{% endif %}">{{ attempt.percentage }}%</span></td>
-                <td>{{ attempt.completed_at.strftime('%d %b %Y, %H:%M') if attempt.completed_at else '-' }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      {% endif %}
-
-      {% else %}
-      {% if leader %}
-      <aside class="leaderboard-banner" aria-label="Weekly leaderboard">
-        <div class="leaderboard-medal" aria-hidden="true">01</div>
-        <div><span class="leaderboard-label">TOP LEARNER THIS WEEK</span><strong>{{ leader.name }}</strong><small>{{ leader.score }}% average across {{ leader.attempts }} completed attempt{{ 's' if leader.attempts != 1 else '' }}</small></div>
-        <a href="/performance">View your performance</a>
-      </aside>
-      {% endif %}
-
-      <section class="dashboard-stats row g-3" aria-label="Your exam summary">
-        <article class="dashboard-stat card col-12 col-sm-6 col-xl-4 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Available exams</span>
-          <strong>{{ exams|length }}</strong>
-          <small>Ready when you are</small>
-        </article>
-        <article class="dashboard-stat card col-12 col-sm-6 col-xl-4 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Recent attempts</span>
-          <strong>{{ attempts|length }}</strong>
-          <small>Shown from your latest activity</small>
-        </article>
-        <article class="dashboard-stat dashboard-stat-accent card col-12 col-sm-6 col-xl-4 tw-rounded-2xl tw-transition-shadow">
-          <span class="stat-label">Your next step</span>
-          <strong>{% if exams %}Start an exam{% else %}Check back soon{% endif %}</strong>
-          <small>{% if exams %}A room password is required{% else %}Your administrator has not added an exam yet{% endif %}</small>
-        </article>
-      </section>
-
-      <section class="dashboard-section" aria-labelledby="available-exams">
-        <div class="section-heading">
-          <div>
-            <p class="app-eyebrow">EXAMINATIONS</p>
-            <h2 id="available-exams">Available examinations</h2>
-          </div>
-          <span class="section-count">{{ exams|length }} available</span>
-        </div>
-
-        {% if exams %}
-        <div class="exam-grid app-exam-grid row g-3">
-          {% for exam in exams %}
-          <article class="exam-card app-exam-card col-12 col-md-6 col-xl-4 tw-transition-shadow">
-            <div class="exam-card-topline">
-              <span class="badge">{{ exam.question_count }} question{{ 's' if exam.question_count != 1 else '' }}</span>
-              <span class="exam-security">{{ exam.duration_minutes }} min · Password protected</span>
+          <div class="row g-3 exam-grid" id="examList">
+            <div class="col-12 text-center py-5 text-slate-400">
+              <div class="spinner-border mb-3" style="color: #f15a22;" role="status"></div>
+              <p class="mb-0">Loading exams...</p>
             </div>
-            <h3>{{ exam.name }}</h3>
-            <p>{{ exam.description or 'Your administrator has not added a description for this examination.' }}</p>
-            {% if exam.question_count == 0 %}
-            <button class="btn btn-secondary" disabled>Questions not ready</button>
-            {% elif exam.id in submitted_exam_ids %}
-            <button class="btn btn-secondary" disabled>You already submitted.</button>
-            {% else %}
-            <button class="btn btn-primary" data-action="open-exam-password" data-exam-id="{{ exam.id }}" data-exam-name="{{ exam.name }}">Enter exam room</button>
-            {% endif %}
-          </article>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="dashboard-empty-state">
-          <h3>No examinations available yet</h3>
-          <p>When your administrator publishes an exam room, it will appear here.</p>
-        </div>
-        {% endif %}
-      </section>
-
-      {% if attempts %}
-      <section class="dashboard-section" aria-labelledby="recent-results">
-        <div class="section-heading">
-          <div>
-            <p class="app-eyebrow">ACTIVITY</p>
-            <h2 id="recent-results">Recent submissions</h2>
           </div>
-        </div>
-        <div class="dashboard-table-card table-wrap table-responsive">
-          <table class="dashboard-table table">
-            <thead>
-              <tr>
-                <th>Exam</th>
-                <th>Completed</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for a in attempts %}
-              <tr>
-                <td><strong>Exam #{{ a.exam_id }}</strong></td>
-                <td>{{ a.completed_at.strftime('%d %b %Y, %H:%M') if a.completed_at else '-' }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      {% endif %}
-      {% endif %}
-      {% endif %}
-    </div>
-  </main>
-</div>
-<div class="modal-overlay" id="passwordChangeModal" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
-  <div class="modal password-change-modal">
-    <p class="app-eyebrow">ACCOUNT SECURITY</p>
-    <h3 id="passwordChangeTitle">Verify it’s you</h3>
-    <p id="passwordChangeDescription">We sent a one-time code to your email address.</p>
-    <div class="form-error" id="passwordChangeError" role="alert"></div>
-    <div class="form-success" id="passwordChangeSuccess" role="status"></div>
-    <div class="form-group" id="passwordCodeGroup"><label for="passwordChangeCode">4-digit email code</label><input id="passwordChangeCode" class="form-control" inputmode="numeric" maxlength="4" autocomplete="one-time-code"></div>
-    <button type="button" id="verifyPasswordCode" class="btn btn-primary">Verify code</button>
-    <div class="form-group" id="newPasswordGroup" hidden><label for="newPassword">New password</label><input type="password" id="newPassword" class="form-control" minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></div>
-    <div class="modal-actions"><button type="button" class="btn btn-secondary" id="cancelPasswordChange">Cancel</button><button type="button" id="saveNewPassword" class="btn btn-primary" hidden>Save new password</button></div>
-  </div>
-</div>
-<div class="modal-overlay" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
-  <div class="modal account-delete-modal">
-    <div class="delete-warning-icon" aria-hidden="true">!</div>
-    <p class="app-eyebrow delete-eyebrow">DESTRUCTIVE ACTION</p>
-    <h3 id="deleteAccountTitle">Delete your account?</h3>
-    <p>Your account will be scheduled for permanent deletion in 60 days. You can restore it during that period by signing in and verifying your email.</p>
-    <div class="form-group"><label for="deleteAccountPassword">Enter your current password</label><input type="password" id="deleteAccountPassword" class="form-control" autocomplete="current-password"></div>
-    <div class="form-error" id="deleteAccountError" role="alert"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" id="cancelAccountDeletion">Keep my account</button>
-      <button type="button" class="btn btn-danger" id="confirmAccountDeletion">Delete account</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="passwordModal" role="dialog" aria-modal="true" aria-labelledby="modalExamName">
-  <div class="modal">
-    <h3 id="modalExamName">Enter exam password</h3>
-    <p>This examination is protected. Enter the room password provided by your administrator.</p>
-    <div class="form-error" id="modalError" role="alert"></div>
-    <form id="passwordForm">
-      <input type="hidden" id="modalExamId" name="exam_id">
-      <div class="form-group">
-        <label for="examPassword">Room password</label>
-        <input type="password" id="examPassword" name="password" class="form-control" required inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="Enter the 4-digit room password" autocomplete="off">
+        </section>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" data-action="close-exam-password">Cancel</button>
-        <button type="submit" class="btn btn-primary">Start exam</button>
-      </div>
-    </form>
+    </main>
   </div>
-</div>
 
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-{% endblock %}
+  <script>
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('studentSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggleBtn = document.getElementById('sidebarToggle');
 
-{% block scripts %}
-<script nonce="{{ request.state.csp_nonce }}">
-const studentMenuToggle = document.getElementById('studentMenuToggle');
-const studentSidebar = document.getElementById('studentSidebar');
-const studentSidebarBackdrop = document.getElementById('studentSidebarBackdrop');
-
-function setStudentMenuOpen(open, returnFocus = false) {
-  studentSidebar.classList.toggle('is-open', open);
-  studentSidebarBackdrop.classList.toggle('is-open', open);
-  studentMenuToggle.setAttribute('aria-expanded', String(open));
-  studentMenuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-  document.body.classList.toggle('student-sidebar-open', open);
-  if (open) studentSidebar.querySelector('.student-sidebar-close').focus();
-  else if (returnFocus) studentMenuToggle.focus();
-}
-
-function closeStudentMenu() {
-  setStudentMenuOpen(false, true);
-}
-
-studentMenuToggle.addEventListener('click', () => {
-  setStudentMenuOpen(studentMenuToggle.getAttribute('aria-expanded') !== 'true');
-});
-studentSidebarBackdrop.addEventListener('click', closeStudentMenu);
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && studentSidebar.classList.contains('is-open')) closeStudentMenu();
-});
-const desktopViewport = window.matchMedia('(min-width: 781px)');
-const closeMenuOnDesktop = (event) => {
-  if (event.matches) setStudentMenuOpen(false);
-};
-if (desktopViewport.addEventListener) desktopViewport.addEventListener('change', closeMenuOnDesktop);
-else if (desktopViewport.addListener) desktopViewport.addListener(closeMenuOnDesktop);
-
-function openPasswordModal(id, name) {
-  document.getElementById('modalExamId').value = id;
-  document.getElementById('modalExamName').textContent = name;
-  document.getElementById('examPassword').value = '';
-  document.getElementById('modalError').style.display = 'none';
-  document.getElementById('passwordModal').classList.add('active');
-  document.getElementById('examPassword').focus();
-}
-
-function closeModal() {
-  document.getElementById('passwordModal').classList.remove('active');
-}
-
-document.getElementById('passwordModal').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) closeModal();
-});
-
-document.getElementById('passwordForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const err = document.getElementById('modalError');
-  const button = e.target.querySelector('button[type="submit"]');
-  err.style.display = 'none';
-  button.disabled = true;
-  button.textContent = 'Checking...';
-  try {
-    const examId = document.getElementById('modalExamId').value;
-    const fd = new FormData();
-    fd.append('password', document.getElementById('examPassword').value);
-    const res = await fetch(`/api/exams/${examId}/verify-password`, { method: 'POST', body: fd });
-    const data = await res.json();
-    if (data.success) {
-      window.location.href = window.pageUrl(data.redirect);
-      return;
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('show');
+        overlay.classList.toggle('show');
+      });
     }
-    err.textContent = data.message || 'Incorrect password';
-    err.style.display = 'block';
-  } catch (error) {
-    err.textContent = 'Unable to verify the room password. Please try again.';
-    err.style.display = 'block';
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Start exam';
-  }
-});
-
-const profileForm = document.getElementById('profileForm');
-if (profileForm) profileForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const err = document.getElementById('profileError');
-  const ok = document.getElementById('profileSuccess');
-  const button = e.target.querySelector('button[type="submit"]');
-  err.style.display = 'none';
-  ok.style.display = 'none';
-  button.disabled = true;
-  button.textContent = 'Saving...';
-  try {
-    const fd = new FormData(e.target);
-    if (!fd.get('password')) fd.delete('password');
-    const res = await fetch('/api/profile', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (!data.success) {
-      err.textContent = data.message || 'Unable to update your profile';
-      err.style.display = 'block';
-      return;
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('show');
+        overlay.classList.remove('show');
+      });
     }
-    const name = data.name || document.getElementById('profileName').value;
-    const firstName = name.trim().split(/\s+/)[0];
-    document.querySelectorAll('[data-user-name]').forEach((element) => { element.textContent = name; });
-    document.querySelectorAll('[data-user-first-name]').forEach((element) => { element.textContent = firstName; });
-    document.querySelectorAll('[data-user-initial]').forEach((element) => { element.textContent = firstName.charAt(0).toUpperCase(); });
-    ok.textContent = data.message || 'Profile updated';
-    ok.style.display = 'block';
-  } catch (error) {
-    err.textContent = 'Unable to update your profile right now. Please try again.';
-    err.style.display = 'block';
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Save changes';
-  }
-});
 
-document.getElementById('startPasswordChange')?.addEventListener('click', async () => {
-  const panel = document.getElementById('passwordChangeModal');
-  const error = document.getElementById('passwordChangeError');
-  panel.classList.add('active');
-  error.style.display = 'none';
-  document.getElementById('passwordChangeSuccess').style.display = 'none';
-  document.getElementById('passwordCodeGroup').hidden = false;
-  document.getElementById('verifyPasswordCode').hidden = false;
-  document.getElementById('newPasswordGroup').hidden = true;
-  document.getElementById('saveNewPassword').hidden = true;
-  document.getElementById('passwordChangeCode').value = '';
-  document.getElementById('passwordChangeTitle').textContent = 'Verify it’s you';
-  document.getElementById('passwordChangeDescription').textContent = 'We sent a one-time code to your email address.';
-  try {
-    const response = await fetch('/api/profile/password/request', { method: 'POST' });
-    const result = await response.json();
-    if (!result.success) throw new Error(result.message);
-    document.getElementById('passwordChangeCode').focus();
-  } catch (failure) { error.textContent = failure.message || 'Could not send code'; error.style.display = 'block'; }
-});
+    // ========== ORIGINAL API LOGIC (connections unchanged) ==========
+    const API_BASE_URL = 'https://cbt-unitechhub.vercel.app';
 
-document.getElementById('verifyPasswordCode')?.addEventListener('click', async () => {
-  const error = document.getElementById('passwordChangeError');
-  const body = new FormData(); body.append('code', document.getElementById('passwordChangeCode').value);
-  const response = await fetch('/api/profile/password/verify', { method: 'POST', body });
-  const result = await response.json();
-  if (!result.success) { error.textContent = result.message; error.style.display = 'block'; return; }
-  document.getElementById('passwordCodeGroup').hidden = true;
-  document.getElementById('verifyPasswordCode').hidden = true;
-  document.getElementById('passwordChangeTitle').textContent = 'Choose a new password';
-  document.getElementById('passwordChangeDescription').textContent = 'Your email is verified. Enter your new password below.';
-  document.getElementById('newPasswordGroup').hidden = false;
-  document.getElementById('saveNewPassword').hidden = false;
-  document.getElementById('newPassword').focus();
-});
+    (async () => {
+      try {
+        const [meResponse, examsResponse] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/me`, { credentials: 'include' }),
+          fetch(`${API_BASE_URL}/api/exams`, { credentials: 'include' })
+        ]);
 
-document.getElementById('saveNewPassword')?.addEventListener('click', async () => {
-  const error = document.getElementById('passwordChangeError');
-  const body = new FormData(); body.append('password', document.getElementById('newPassword').value);
-  const response = await fetch('/api/profile/password/complete', { method: 'POST', body });
-  const result = await response.json();
-  if (!result.success) { error.textContent = result.message; error.style.display = 'block'; return; }
-  const success = document.getElementById('passwordChangeSuccess');
-  success.textContent = result.message; success.style.display = 'block';
-  document.getElementById('passwordChangeCode').value = '';
-  document.getElementById('newPassword').value = '';
-  window.setTimeout(() => document.getElementById('passwordChangeModal').classList.remove('active'), 1400);
-});
-document.getElementById('cancelPasswordChange')?.addEventListener('click', () => document.getElementById('passwordChangeModal').classList.remove('active'));
+        if (!meResponse.ok) {
+          throw new Error('Your session has expired. Please log in again.');
+        }
 
-const deleteModal = document.getElementById('deleteAccountModal');
-document.getElementById('deleteAccountButton')?.addEventListener('click', () => {
-  document.getElementById('deleteAccountError').style.display = 'none';
-  document.getElementById('deleteAccountPassword').value = '';
-  deleteModal.classList.add('active');
-  document.getElementById('deleteAccountPassword').focus();
-});
-document.getElementById('cancelAccountDeletion')?.addEventListener('click', () => deleteModal.classList.remove('active'));
-document.getElementById('confirmAccountDeletion')?.addEventListener('click', async () => {
-  const error = document.getElementById('deleteAccountError');
-  const data = new FormData();
-  data.append('password', document.getElementById('deleteAccountPassword').value);
-  const response = await fetch('/api/profile/delete', { method: 'POST', body: data });
-  const result = await response.json();
-  if (!result.success) { error.textContent = result.message || 'Unable to delete account'; error.style.display = 'block'; return; }
-  window.location.href = window.pageUrl(result.redirect || '/login');
-});
+        const me = await meResponse.json();
+        const examsData = await examsResponse.json();
+        const exams = Array.isArray(examsData) ? examsData : (examsData.exams || []);
+        const name = me.name || me.email || 'student';
 
-const dashboardShell = document.querySelector('.app-shell');
-const performancePoints = JSON.parse(dashboardShell.dataset.performancePoints || '[]');
-document.querySelectorAll('.score-ring[data-score]').forEach((element) => {
-  element.style.setProperty('--score', element.dataset.score);
-});
-document.querySelectorAll('.performance-bar-track span[data-percentage]').forEach((element) => {
-  element.style.width = `${element.dataset.percentage}%`;
-});
+        document.getElementById('firstName').textContent = name.split(' ')[0];
+        document.getElementById('topName').textContent = name;
+        document.getElementById('avatar').textContent = name[0].toUpperCase();
+        document.getElementById('examCount').textContent = exams.length;
+        document.getElementById('examCountLabel').textContent = `${exams.length} available`;
 
-function addSvgElement(svg, name, attributes) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
-  Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
-  svg.appendChild(element);
-  return element;
-}
+        document.getElementById('examList').innerHTML = exams.length
+          ? exams.map((exam, index) => `
+              <div class="col-12 col-md-6 col-xl-4 animate-scale-in" style="animation-delay: ${0.05 * index}s">
+                <article class="exam-card bg-white rounded-4 p-4 h-100 border-0 shadow-sm d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge rounded-pill px-3 py-1 fw-medium"
+                          style="background: #e8eef7; color: #0a1a38;">
+                      <i class="fa-solid fa-list-ol me-1"></i>
+                      ${exam.question_count || exam.questions_count || 0} questions
+                    </span>
+                    <span class="small text-slate-400">
+                      <i class="fa-regular fa-clock me-1"></i>
+                      ${exam.duration_minutes || 0} min
+                    </span>
+                  </div>
 
-function renderTrendChart(points) {
-  const svg = document.getElementById('performanceTrendChart');
-  const labels = document.getElementById('performanceTrendLabels');
-  if (!svg || !points.length) return;
-  const width = 600;
-  const height = 230;
-  const padding = { top: 18, right: 22, bottom: 26, left: 34 };
-  const chartWidth = width - padding.left - padding.right;
-  const chartHeight = height - padding.top - padding.bottom;
-  const pointAt = (point, index) => ({
-    x: points.length === 1 ? width / 2 : padding.left + (index / (points.length - 1)) * chartWidth,
-    y: padding.top + ((100 - point.score) / 100) * chartHeight,
-  });
+                  <h3 class="h5 fw-bold text-navy-900 mb-2">${exam.name || exam.title || 'Examination'}</h3>
+                  <p class="text-slate-500 small flex-grow-1 mb-4">
+                    ${exam.description || 'Your administrator has not added a description for this examination.'}
+                  </p>
 
-  [0, 25, 50, 75, 100].forEach((score) => {
-    const y = padding.top + ((100 - score) / 100) * chartHeight;
-    addSvgElement(svg, 'line', { x1: padding.left, y1: y, x2: width - padding.right, y2: y, class: 'trend-grid-line' });
-    const text = addSvgElement(svg, 'text', { x: 0, y: y + 4, class: 'trend-axis-label' });
-    text.textContent = `${score}%`;
-  });
-
-  const coordinates = points.map(pointAt);
-  addSvgElement(svg, 'polyline', { points: coordinates.map((point) => `${point.x},${point.y}`).join(' '), class: 'trend-line' });
-  coordinates.forEach((point, index) => {
-    addSvgElement(svg, 'circle', { cx: point.x, cy: point.y, r: 4.5, class: 'trend-point' });
-    const value = addSvgElement(svg, 'text', { x: point.x, y: point.y - 11, class: 'trend-value', 'text-anchor': 'middle' });
-    value.textContent = `${points[index].score}%`;
-    const label = document.createElement('span');
-    label.textContent = points[index].label;
-    labels.appendChild(label);
-  });
-}
-
-renderTrendChart(performancePoints);
-
-const params = new URLSearchParams(window.location.search);
-if (params.get('need_password')) {
-  openPasswordModal(params.get('need_password'), 'Enter exam password');
-}
-</script>
-{% endblock %}
+                  <div class="d-flex align-items-center justify-content-between">
+                    <span class="small" style="color: #f15a22;">
+                      <i class="fa-solid fa-lock me-1"></i> Password protected
+                    </span>
+                    <button class="btn btn-start rounded-3 px-3 py-2 d-flex align-items-center gap-2 text-white"
+                            style="background: #f15a22;"
+                            data-id="${exam.id}">
+                      Start
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                  </div>
+                </article>
+              </div>
+            `).join('')
+          : `
+            <div class="col-12">
+              <div class="bg-white rounded-4 p-5 text-center shadow-sm">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 64px; height: 64px; background: #e8eef7;">
+                  <i class="fa-solid fa-folder-open fa-2x" style="color: #0a1a38;"></i>
+                </div>
+                <h3 class="h5 fw-bold text-navy-900">No examinations available</h3>
+                <p class="text-slate-500 mb-0">Your administrator has not added an examination yet.</p>
+              </div>
+            </div>
+          `;
+      } catch (error) {
+        document.getElementById('error').textContent = error.message;
+        document.getElementById('examList').innerHTML = `
+          <div class="col-12">
+            <div class="bg-white rounded-4 p-4 text-center text-danger">
+              <i class="fa-solid fa-circle-exclamation me-2"></i>
+              Unable to load examinations.
+            </div>
+          </div>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

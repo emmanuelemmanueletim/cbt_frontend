@@ -75,18 +75,50 @@
 </div>
 </main>
 </div>
-<script>const API_BASE_URL='https://cbt-unitechhub.vercel.app';(async()=>{try{const[m,e]=await Promise.all([fetch(API_BASE_URL+'/api/me',{credentials:'include'}),fetch(API_BASE_URL+'/api/exams',{credentials:'include'})]);if(!m.ok)throw Error('Your session has expired. Please log in again.');const me=await m.json(),data=await e.json(),list=Array.isArray(data)?data:(data.exams||[]),name=me.name||me.email||'student';document.getElementById('firstName').textContent=name.split(' ')[0];document.getElementById('topName').textContent=name;document.getElementById('avatar').textContent=name[0].toUpperCase();document.getElementById('examCount').textContent=list.length;document.getElementById('examCountLabel').textContent=list.length+' available';document.getElementById('examList').innerHTML=list.length?list.map(x=>'<article class="exam-card app-exam-card col-12 col-md-6 col-xl-4">
-<div class="exam-card-topline">
-<span class="badge">'+(x.question_count||x.questions_count||0)+' questions</span>
-<span class="exam-security">'+(x.duration_minutes||0)+' min Â· Password protected</span>
-</div>
-<h3>'+(x.name||x.title||'Examination')+'</h3>
-<p>'+(x.description||'Your administrator has not added a description for this examination.')+'</p>
-<button class="btn btn-primary" data-id="'+x.id+'">Start examination</button>
-</article>').join(''):'<div class="dashboard-empty-state">
-<h3>No examinations available</h3>
-<p>Your administrator has not added an examination yet.</p>
-</div>';}catch(x){document.getElementById('error').textContent=x.message;document.getElementById('examList').innerHTML='<p>Unable to load examinations.</p>';}})();</script>
+<script>
+const API_BASE_URL = 'https://cbt-unitechhub.vercel.app';
+
+(async () => {
+  try {
+    const [meResponse, examsResponse] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/me`, { credentials: 'include' }),
+      fetch(`${API_BASE_URL}/api/exams`, { credentials: 'include' })
+    ]);
+
+    if (!meResponse.ok) {
+      throw new Error('Your session has expired. Please log in again.');
+    }
+
+    const me = await meResponse.json();
+    const examsData = await examsResponse.json();
+    const exams = Array.isArray(examsData) ? examsData : (examsData.exams || []);
+    const name = me.name || me.email || 'student';
+
+    document.getElementById('firstName').textContent = name.split(' ')[0];
+    document.getElementById('topName').textContent = name;
+    document.getElementById('avatar').textContent = name[0].toUpperCase();
+    document.getElementById('examCount').textContent = exams.length;
+    document.getElementById('examCountLabel').textContent = `${exams.length} available`;
+
+    document.getElementById('examList').innerHTML = exams.length
+      ? exams.map((exam) => `
+          <article class="exam-card app-exam-card col-12 col-md-6 col-xl-4">
+            <div class="exam-card-topline">
+              <span class="badge">${exam.question_count || exam.questions_count || 0} questions</span>
+              <span class="exam-security">${exam.duration_minutes || 0} min · Password protected</span>
+            </div>
+            <h3>${exam.name || exam.title || 'Examination'}</h3>
+            <p>${exam.description || 'Your administrator has not added a description for this examination.'}</p>
+            <button class="btn btn-primary" data-id="${exam.id}">Start examination</button>
+          </article>
+        `).join('')
+      : '<div class="dashboard-empty-state"><h3>No examinations available</h3><p>Your administrator has not added an examination yet.</p></div>';
+  } catch (error) {
+    document.getElementById('error').textContent = error.message;
+    document.getElementById('examList').innerHTML = '<p>Unable to load examinations.</p>';
+  }
+})();
+</script>
 </body>
 </html>
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile - UNITECH HUB CBT</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="./static/css/style.css">
+</head>
+<body class="bg-light">
+  <main class="container py-5" style="max-width: 900px">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div><p class="text-uppercase text-warning small fw-bold">Account settings</p><h1>My profile</h1></div>
+      <a class="btn btn-outline-dark" href="./dashboard.html">Back to dashboard</a>
+    </div>
+    <p id="message" role="status"></p>
+    <section class="card border-0 shadow-sm p-4 mb-4">
+      <h2 class="h4">Personal details</h2>
+      <form id="profileForm" class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="name">Full name</label><input id="name" name="name" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label" for="email">Email address</label><input id="email" name="email" type="email" class="form-control" required></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save changes</button></div>
+      </form>
+    </section>
+    <section class="card border-0 shadow-sm p-4 mb-4">
+      <h2 class="h4">Change password</h2>
+      <p>Request a verification code, then choose a new password.</p>
+      <div class="d-flex gap-2 flex-wrap"><button class="btn btn-secondary" id="requestCode">Send verification code</button><input id="code" class="form-control" style="max-width:180px" placeholder="4-digit code"><input id="newPassword" type="password" class="form-control" style="max-width:220px" placeholder="New password"><button class="btn btn-primary" id="changePassword">Change password</button></div>
+    </section>
+    <section class="card border-danger p-4">
+      <h2 class="h4 text-danger">Delete account</h2>
+      <p>This action schedules your account for deletion.</p>
+      <input id="deletePassword" type="password" class="form-control mb-3" placeholder="Current password" style="max-width:300px">
+      <button class="btn btn-danger" id="deleteAccount">Delete account</button>
+    </section>
+  </main>
+  <script>
+    const API_BASE_URL = 'https://cbt-unitechhub.vercel.app';
+    const request = (path, options = {}) => fetch(`${API_BASE_URL}${path}`, { ...options, credentials: 'include' });
+    const message = (text, error = false) => { const el = document.getElementById('message'); el.textContent = text; el.className = error ? 'text-danger' : 'text-success'; };
+
+    async function loadProfile() {
+      const response = await request('/api/me');
+      if (response.status === 401) { window.location.href = './index.html'; return; }
+      if (!response.ok) throw new Error('Unable to load your profile.');
+      const user = await response.json();
+      document.getElementById('name').value = user.name || '';
+      document.getElementById('email').value = user.email || '';
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try { const response = await request('/api/profile', { method: 'POST', body: new FormData(event.target) }); const data = await response.json(); if (!response.ok || data.success === false) throw new Error(data.message || 'Unable to save profile.'); message(data.message || 'Profile updated.'); } catch (error) { message(error.message, true); }
+    });
+
+    document.getElementById('requestCode').addEventListener('click', async () => {
+      try { const response = await request('/api/profile/password/request', { method: 'POST' }); const data = await response.json(); if (!response.ok || data.success === false) throw new Error(data.message || 'Unable to send code.'); message(data.message || 'Verification code sent.'); } catch (error) { message(error.message, true); }
+    });
+
+    document.getElementById('changePassword').addEventListener('click', async () => {
+      try {
+        const verify = new FormData(); verify.append('code', document.getElementById('code').value);
+        let response = await request('/api/profile/password/verify', { method: 'POST', body: verify }); let data = await response.json();
+        if (!response.ok || data.success === false) throw new Error(data.message || 'Invalid verification code.');
+        const password = new FormData(); password.append('password', document.getElementById('newPassword').value);
+        response = await request('/api/profile/password/complete', { method: 'POST', body: password }); data = await response.json();
+        if (!response.ok || data.success === false) throw new Error(data.message || 'Unable to change password.'); message(data.message || 'Password changed.');
+      } catch (error) { message(error.message, true); }
+    });
+
+    document.getElementById('deleteAccount').addEventListener('click', async () => {
+      if (!confirm('Are you sure you want to delete your account?')) return;
+      const data = new FormData(); data.append('password', document.getElementById('deletePassword').value);
+      try { const response = await request('/api/profile/delete', { method: 'POST', body: data }); const result = await response.json(); if (!response.ok || result.success === false) throw new Error(result.message || 'Unable to delete account.'); window.location.href = './index.html'; } catch (error) { message(error.message, true); }
+    });
+
+    loadProfile().catch((error) => message(error.message, true));
+  </script>
+</body>
+</html>

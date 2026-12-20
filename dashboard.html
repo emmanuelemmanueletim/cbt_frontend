@@ -180,13 +180,9 @@
           <i class="fa-solid fa-file-pen w-5 text-center"></i>
           <span>Examinations</span>
         </a>
-        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html#profile">
+        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./profile.html">
           <i class="fa-solid fa-user w-5 text-center"></i>
           <span>My profile</span>
-        </a>
-        <a class="nav-link text-white-50 rounded-3 px-3 py-2 d-flex align-items-center gap-3" href="./dashboard.html#performance">
-          <i class="fa-solid fa-chart-line w-5 text-center"></i>
-          <span>Performance</span>
         </a>
       </nav>
 
@@ -267,38 +263,6 @@
             </article>
           </div>
 
-          <div class="col-12 col-sm-6 col-xl-4 animate-slide-up animate-delay-2">
-            <article class="stat-card bg-white rounded-4 p-4 h-100 border-0 shadow-sm">
-              <div class="d-flex align-items-start justify-content-between">
-                <div>
-                  <span class="text-slate-500 small fw-medium">Recent attempts</span>
-                  <div class="display-6 fw-bold text-navy-900 mt-1">0</div>
-                  <small class="text-slate-400">Shown from your latest activity</small>
-                </div>
-                <div class="rounded-3 d-flex align-items-center justify-content-center"
-                     style="width: 48px; height: 48px; background: #fff4ed; color: #f15a22;">
-                  <i class="fa-solid fa-clock-rotate-left fa-lg"></i>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-12 col-sm-6 col-xl-4 animate-slide-up animate-delay-3">
-            <article class="stat-card rounded-4 p-4 h-100 border-0 shadow-sm text-white"
-                     style="background: linear-gradient(135deg, #0a1a38 0%, #163366 100%);">
-              <div class="d-flex align-items-start justify-content-between">
-                <div>
-                  <span class="small fw-medium" style="color: #fda574;">Your next step</span>
-                  <div class="fs-4 fw-bold mt-1">Start an exam</div>
-                  <small style="color: #fec9aa;">A room password is required</small>
-                </div>
-                <div class="rounded-3 d-flex align-items-center justify-content-center"
-                     style="width: 48px; height: 48px; background: rgba(241, 90, 34, 0.25);">
-                  <i class="fa-solid fa-rocket fa-lg text-orange-400"></i>
-                </div>
-              </div>
-            </article>
-          </div>
         </section>
 
         <!-- Examinations -->
@@ -324,32 +288,6 @@
           </div>
         </section>
 
-        <section class="dashboard-section mt-5" id="profile">
-          <div class="mb-4">
-            <p class="text-uppercase small fw-semibold text-orange-500 mb-1" style="letter-spacing: 0.08em; font-size: 0.7rem;">ACCOUNT SETTINGS</p>
-            <h2 class="h4 fw-bold text-navy-900 mb-1">My profile</h2>
-            <p class="text-slate-500 mb-0">View your account information.</p>
-          </div>
-          <div class="bg-white rounded-4 p-4 shadow-sm">
-            <div class="row g-4">
-              <div class="col-md-6"><label class="form-label text-slate-500">Full name</label><input id="profileName" class="form-control" readonly></div>
-              <div class="col-md-6"><label class="form-label text-slate-500">Email address</label><input id="profileEmail" class="form-control" readonly></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="dashboard-section mt-5" id="performance">
-          <div class="mb-4">
-            <p class="text-uppercase small fw-semibold text-orange-500 mb-1" style="letter-spacing: 0.08em; font-size: 0.7rem;">PRIVATE PERFORMANCE RECORD</p>
-            <h2 class="h4 fw-bold text-navy-900 mb-1">Your learning performance</h2>
-            <p class="text-slate-500 mb-0">Your completed exam history and progress will appear here.</p>
-          </div>
-          <div class="bg-white rounded-4 p-5 text-center shadow-sm">
-            <i class="fa-solid fa-chart-line fa-2x mb-3" style="color: #f15a22;"></i>
-            <h3 class="h5 fw-bold text-navy-900">Performance coming soon</h3>
-            <p class="text-slate-500 mb-0">Complete an examination to start building your performance record.</p>
-          </div>
-        </section>
       </div>
     </main>
   </div>
@@ -398,8 +336,6 @@
         document.getElementById('firstName').textContent = name.split(' ')[0];
         document.getElementById('topName').textContent = name;
         document.getElementById('avatar').textContent = name[0].toUpperCase();
-        document.getElementById('profileName').value = me.name || '';
-        document.getElementById('profileEmail').value = me.email || '';
         document.getElementById('examCount').textContent = exams.length;
         document.getElementById('examCountLabel').textContent = `${exams.length} available`;
 

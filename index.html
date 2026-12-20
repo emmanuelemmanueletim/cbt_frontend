@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login - UNITECH HUB CBT</title>
   <link rel="stylesheet" href="./static/css/style.css">
+  <script>window.API_BASE_URL = 'https://cbt-unitechhub.vercel.app';</script>
 </head>
 <body class="auth-body">
   <main class="auth-page">
@@ -44,10 +45,10 @@
       const button = event.target.querySelector('button');
       button.disabled = true; error.textContent = '';
       try {
-        const response = await fetch(`${API_BASE_URL}/api/login`, { method: 'POST', body: new FormData(event.target) });
+        const response = await fetch(`${API_BASE_URL}/api/login`, { method: 'POST', body: new FormData(event.target), credentials: 'include' });
         const data = await response.json();
         if (!data.success) throw new Error(data.message || 'Login failed');
-        window.location.href = data.redirect || './dashboard.html';
+        window.location.href = data.redirect ? (data.redirect.startsWith('http') ? data.redirect : `${API_BASE_URL}${data.redirect}`) : './dashboard.html';
       } catch (err) { error.textContent = err.message || 'Unable to sign in right now.'; }
       finally { button.disabled = false; }
     });

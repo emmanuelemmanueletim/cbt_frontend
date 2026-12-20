@@ -1,0 +1,37 @@
+<aside class="app-sidebar admin-sidebar" id="adminSidebar" aria-label="Administrator navigation">
+  <button class="admin-sidebar-close" id="adminSidebarClose" type="button" aria-label="Close navigation menu">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  <a class="app-brand" href="{{ frontend_base_url|default('') }}/admin">
+    <img src="{{ (static_base_url|default('')) }}/static/images/logo.png" alt="UNITECH HUB">
+    <span>UNITECH <em>HUB</em><small>ADMIN CONSOLE</small></span>
+  </a>
+
+  <nav class="app-nav">
+    <p class="app-nav-label">Management</p>
+    <a class="app-nav-link {% if active_page == 'admin-dashboard' %}is-active{% endif %}" href="{{ frontend_base_url|default('') }}/admin">
+      <span class="nav-dot"></span> Overview
+    </a>
+    <a class="app-nav-link {% if active_page == 'create-exam' %}is-active{% endif %}" href="{{ frontend_base_url|default('') }}/admin/exams/create">
+      <span class="nav-dot"></span> Create examination
+    </a>
+    <a class="app-nav-link {% if active_page == 'question-bank' %}is-active{% endif %}" href="{{ frontend_base_url|default('') }}/admin/questions">
+      <span class="nav-dot"></span> Question bank
+    </a>
+    <a class="app-nav-link {% if active_page == 'exam-list' %}is-active{% endif %}" href="{{ frontend_base_url|default('') }}/admin/exams">
+      <span class="nav-dot"></span> Exam list & downloads
+    </a>
+    <a class="app-nav-link {% if active_page == 'admin-settings' %}is-active{% endif %}" href="{{ frontend_base_url|default('') }}/admin/settings">
+      <span class="nav-dot"></span> Admin settings
+    </a>
+  </nav>
+
+  <div class="app-sidebar-bottom">
+    <div class="app-user">
+      <span class="app-avatar">{{ user.name[:1]|upper }}</span>
+      <span><strong>{{ user.name }}</strong><small>Administrator</small></span>
+    </div>
+    <a class="app-signout" href="#" data-action="logout">Sign out</a>
+  </div>
+</aside>
+<button class="admin-sidebar-backdrop" id="adminSidebarBackdrop" type="button" aria-label="Close navigation menu" tabindex="-1"></button>

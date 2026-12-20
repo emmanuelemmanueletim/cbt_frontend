@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}UNITECH HUB CBT{% endblock %}</title>
+  <script nonce="{{ request.state.csp_nonce }}">
+    window.API_BASE_URL = ({{ (api_base_url|default(''))|tojson }} || window.API_BASE_URL || '').replace(/\/$/, '');
+    window.FRONTEND_BASE_URL = ({{ (frontend_base_url|default(''))|tojson }} || window.FRONTEND_BASE_URL || '').replace(/\/$/, '');
+    window.pageUrl = (path) => `${window.FRONTEND_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    window.apiUrl = (path) => `${window.API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    try {
+      const savedTheme = localStorage.getItem('cbt-theme');
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : (systemPrefersDark ? 'dark' : 'light');
+    } catch (error) {
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  {% if static_base_url %}<script src="{{ static_base_url }}/static/js/config.js"></script>{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ (static_base_url|default('')) }}/static/css/style.css">
+  <link rel="icon" href="{{ (static_base_url|default('')) }}/static/images/logo.png">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block navbar %}
+  <nav class="navbar">
+    <a href="/login" class="navbar-brand">
+      <img src="{{ (static_base_url|default('')) }}/static/images/logo.png" alt="UNITECH HUB">
+      <span class="full">UNITECH <span class="hub">HUB</span></span>
+    </a>
+    <ul class="navbar-nav">
+      {% if user %}
+        {% if user.role == 'admin' %}
+          <li><a href="/admin">Admin</a></li>
+        {% else %}
+          <li><a href="/dashboard">Exams</a></li>
+          <li><a href="/profile">Profile</a></li>
+        {% endif %}
+        <li><a href="#" data-action="logout">Logout</a></li>
+      {% else %}
+        <li><a href="{{ frontend_base_url|default('') }}/login">Login</a></li>
+        <li><a href="{{ frontend_base_url|default('') }}/signup" class="btn btn-primary btn-sm">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endblock %}
+
+  {% block content %}{% endblock %}
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.5 8.5 0 1 0 20.2 15.6Z"/></svg>
+    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+    <span class="theme-toggle-label">Dark mode</span>
+  </button>
+
+  <footer class="footer">
+    <span>&copy; 2026 UNITECH HUB &mdash; CBT practice for University of Uyo students.</span>
+    <nav aria-label="Footer links"><a href="{{ frontend_base_url|default('') }}/terms">Terms of Service</a><a href="{{ frontend_base_url|default('') }}/privacy">Privacy Policy</a><a href="https://unitechhub.com.ng">UNITECH HUB</a></nav>
+  </footer>
+
+  {% if user and user.role == 'admin' %}
+  <div class="modal-overlay" id="adminPasswordModal" role="dialog" aria-modal="true" aria-labelledby="adminPasswordModalTitle">
+    <div class="modal admin-password-modal">
+      <p class="app-eyebrow">ADMINISTRATOR CONFIRMATION</p>
+      <h3 id="adminPasswordModalTitle">Confirm your password</h3>
+      <p>For your security, confirm your administrator password before making changes. Access expires automatically after 15 minutes.</p>
+      <div class="form-error" id="adminPasswordError" role="alert"></div>
+      <div class="form-success" id="adminPasswordSuccess" role="status"></div>
+      <form id="adminPasswordForm">
+        <div class="form-group">
+          <label for="adminConfirmPassword">Administrator password</label>
+          <input type="password" id="adminConfirmPassword" name="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-action="close-admin-password">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm access</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% endif %}
+
+  <script nonce="{{ request.state.csp_nonce }}">
+    function csrfToken() {
+    const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function setTheme(theme, savePreference) {
+      document.documentElement.dataset.theme = theme;
+      const dark = theme === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggle.querySelector('.theme-toggle-label').textContent = dark ? 'Light mode' : 'Dark mode';
+      if (savePreference) {
+        try {
+          localStorage.setItem('cbt-theme', theme);
+        } catch (error) {
+          // Keep the selected theme for this page when storage is unavailable.
+        }
+      }
+    }
+
+    setTheme(document.documentElement.dataset.theme, false);
+    themeToggle.addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+    });
+    const updateSystemTheme = (event) => {
+      try {
+        if (!localStorage.getItem('cbt-theme')) setTheme(event.matches ? 'dark' : 'light', false);
+      } catch (error) {
+        setTheme(event.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (systemTheme.addEventListener) systemTheme.addEventListener('change', updateSystemTheme);
+    else if (systemTheme.addListener) systemTheme.addListener(updateSystemTheme);
+
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (resource, options = {}) => {
+      const method = (options.method || 'GET').toUpperCase();
+      const url = typeof resource === 'string' ? resource : resource.url;
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && url.includes('/api/')) {
+        const headers = new Headers(options.headers || {});
+        const token = csrfToken();
+        if (token) headers.set('X-CSRF-Token', token);
+        else if (options.body instanceof FormData) options.body.set('_csrf', '');
+        options.headers = headers;
+      }
+      if (url.includes('/api/')) options.credentials = 'include';
+      const target = typeof resource === 'string' ? (url.includes('/api/') ? window.apiUrl(resource) : resource) : resource;
+      return nativeFetch(target, options);
+    };
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = window.pageUrl('/login');
+    }
+    document.addEventListener('click', (event) => {
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (!action) return;
+      event.preventDefault();
+      if (action === 'logout') logout();
+      if (action === 'close-admin-password') closeAdminPasswordModal();
+      if (action === 'open-admin-password') openAdminPasswordModal();
+      if (action === 'close-exam-password') closeModal();
+      if (action === 'close-student-menu') closeStudentMenu();
+      if (action === 'open-exam-password') openPasswordModal(Number(event.target.closest('[data-action]').dataset.examId), event.target.closest('[data-action]').dataset.examName);
+      if (action === 'delete-exam') deleteExam(Number(event.target.closest('[data-action]').dataset.examId), event.target.closest('[data-action]').dataset.examName);
+      if (action === 'delete-question') deleteQuestion(Number(event.target.closest('[data-action]').dataset.questionId));
+    });
+    document.addEventListener('change', (event) => {
+      if (event.target.matches('[data-action="mark-selected"]')) markSelected(event.target);
+    });
+
+    const adminMenuToggle = document.getElementById('adminMenuToggle');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const adminSidebarClose = document.getElementById('adminSidebarClose');
+    const adminSidebarBackdrop = document.getElementById('adminSidebarBackdrop');
+
+    if (adminMenuToggle && adminSidebar && adminSidebarClose && adminSidebarBackdrop) {
+      function setAdminMenuOpen(open, returnFocus = false) {
+        adminSidebar.classList.toggle('is-open', open);
+        adminSidebarBackdrop.classList.toggle('is-open', open);
+        adminMenuToggle.setAttribute('aria-expanded', String(open));
+        adminMenuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        document.body.classList.toggle('admin-sidebar-open', open);
+        if (open) adminSidebarClose.focus();
+        else if (returnFocus) adminMenuToggle.focus();
+      }
+
+      adminMenuToggle.addEventListener('click', () => {
+        setAdminMenuOpen(adminMenuToggle.getAttribute('aria-expanded') !== 'true');
+      });
+      adminSidebarClose.addEventListener('click', () => setAdminMenuOpen(false, true));
+      adminSidebarBackdrop.addEventListener('click', () => setAdminMenuOpen(false, true));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && adminSidebar.classList.contains('is-open')) {
+          setAdminMenuOpen(false, true);
+        }
+      });
+
+      const desktopAdminViewport = window.matchMedia('(min-width: 781px)');
+      const closeAdminMenuOnDesktop = (event) => {
+        if (event.matches) setAdminMenuOpen(false);
+      };
+      if (desktopAdminViewport.addEventListener) desktopAdminViewport.addEventListener('change', closeAdminMenuOnDesktop);
+      else if (desktopAdminViewport.addListener) desktopAdminViewport.addListener(closeAdminMenuOnDesktop);
+    }
+  </script>
+  {% if user and user.role == 'admin' %}
+  <script nonce="{{ request.state.csp_nonce }}">
+    function openAdminPasswordModal() {
+      document.getElementById('adminPasswordError').style.display = 'none';
+      document.getElementById('adminPasswordSuccess').style.display = 'none';
+      document.getElementById('adminConfirmPassword').value = '';
+      document.getElementById('adminPasswordModal').classList.add('active');
+      document.getElementById('adminConfirmPassword').focus();
+    }
+
+    let pendingAdminRequest = null;
+
+    function closeAdminPasswordModal(cancelPendingRequest = true) {
+      document.getElementById('adminPasswordModal').classList.remove('active');
+      if (cancelPendingRequest && pendingAdminRequest) {
+        pendingAdminRequest.resolve(null);
+        pendingAdminRequest = null;
+      }
+    }
+
+    async function adminRequest(url, options) {
+      const response = await fetch(url, options);
+      if (response.status === 403) {
+        const data = await response.json().catch(() => ({}));
+        if (data.detail === 'Admin password confirmation required') {
+          openAdminPasswordModal();
+          return new Promise((resolve) => {
+            pendingAdminRequest = { url, options, resolve };
+          });
+        }
+      }
+      return response;
+    }
+
+    document.getElementById('adminPasswordModal').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeAdminPasswordModal();
+    });
+
+    document.getElementById('adminPasswordForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = document.getElementById('adminPasswordError');
+      const success = document.getElementById('adminPasswordSuccess');
+      const button = event.target.querySelector('button[type="submit"]');
+      error.style.display = 'none';
+      success.style.display = 'none';
+      button.disabled = true;
+      button.textContent = 'Confirming...';
+      try {
+        const response = await fetch('/api/admin/verify-password', { method: 'POST', body: new FormData(event.target) });
+        const data = await response.json();
+        if (!data.success) {
+          error.textContent = data.message || 'Unable to confirm access';
+          error.style.display = 'block';
+          return;
+        }
+        success.textContent = data.message;
+        success.style.display = 'block';
+        event.target.reset();
+        const pending = pendingAdminRequest;
+        pendingAdminRequest = null;
+        window.setTimeout(async () => {
+          closeAdminPasswordModal(false);
+          if (pending) pending.resolve(await adminRequest(pending.url, pending.options));
+        }, 450);
+      } catch (requestError) {
+        error.textContent = 'Unable to confirm access. Please try again.';
+        error.style.display = 'block';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Confirm access';
+      }
+    });
+  </script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

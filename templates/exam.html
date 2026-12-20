@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.name }} — UNITECH HUB CBT{% endblock %}
+
+{% block navbar %}
+<header class="exam-header">
+  <div class="exam-header-course">
+    <span class="exam-header-eyebrow">EXAMINATION IN PROGRESS</span>
+    <h2>{{ exam.name }}</h2>
+  </div>
+  <div class="exam-header-meta">
+    <span class="exam-header-progress" id="qProgress" aria-live="polite">0 / {{ questions|length }} answered</span>
+    <span class="exam-timer-wrap"><span class="exam-timer-label">TIME LEFT</span><span class="exam-timer" id="examTimer" aria-live="polite">{{ exam.duration_minutes }}:00</span></span>
+    <span class="exam-one-attempt">One attempt only</span>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="container exam-container" data-question-count="{{ questions|length }}" data-started-at-epoch="{{ started_at_epoch|default(0) }}" data-duration-minutes="{{ exam.duration_minutes|default(0) }}" data-submit-url="/api/exams/{{ exam.id }}/submit" data-save-url="/api/exams/{{ exam.id }}/save-progress" data-saved-answers='{{ saved_answers|default({})|tojson }}'>
+  {% if error %}
+  <div class="card text-center">
+    <p style="color:var(--danger);">{{ error }}</p>
+    <a href="/dashboard" class="btn btn-secondary mt-2">Back to Dashboard</a>
+  </div>
+  {% elif not questions %}
+  <div class="card text-center">
+    <p>No questions available for this exam.</p>
+    <a href="/dashboard" class="btn btn-secondary mt-2">Back</a>
+  </div>
+  {% else %}
+  <div class="exam-workspace">
+    <div class="exam-stay-notice" role="status">Refreshing keeps your original timer and question order. Leaving or switching away from this tab will automatically submit your current answers.</div>
+    <form id="examForm" class="exam-question-panel">
+      <div class="exam-question-progress">
+        <div class="exam-question-progress-copy">
+          <span class="exam-question-progress-label" id="currentQuestionPosition">Question 1 of {{ questions|length }}</span>
+          <span class="exam-question-progress-hint" id="questionNavigationHint" aria-live="polite">Select an answer to unlock Next.</span>
+        </div>
+        <div class="exam-progress-track" role="progressbar" aria-label="Question position" aria-valuemin="1" aria-valuemax="{{ questions|length }}" aria-valuenow="1">
+          <span id="questionProgressFill"></span>
+        </div>
+      </div>
+
+      <div class="exam-question-list">
+        {% for q in questions %}
+        <section class="question-card" data-qid="{{ q.id }}" data-index="{{ loop.index0 }}" aria-labelledby="question-text-{{ q.id }}" {% if not loop.first %}hidden{% endif %}>
+          <div class="question-num">QUESTION {{ loop.index }}</div>
+          <h1 class="question-text" id="question-text-{{ q.id }}" tabindex="-1">{{ q.question_text }}</h1>
+          <fieldset class="options">
+            <legend class="visually-hidden">Choose one answer</legend>
+            <label class="option-label">
+              <input type="radio" name="q_{{ q.id }}" value="A">
+              <span class="option-letter">A</span>
+              <span>{{ q.option_a }}</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_{{ q.id }}" value="B">
+              <span class="option-letter">B</span>
+              <span>{{ q.option_b }}</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_{{ q.id }}" value="C">
+              <span class="option-letter">C</span>
+              <span>{{ q.option_c }}</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_{{ q.id }}" value="D">
+              <span class="option-letter">D</span>
+              <span>{{ q.option_d }}</span>
+            </label>
+          </fieldset>
+        </section>
+        {% endfor %}
+      </div>
+
+      <div class="exam-navigation" role="group" aria-label="Question navigation">
+        <button id="previousQuestion" class="btn btn-secondary exam-nav-button" type="button" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5m5 5-5-5 5-5"></path></svg>
+          Previous
+        </button>
+        <span class="exam-navigation-spacer"></span>
+        <button id="skipQuestion" class="btn btn-secondary exam-nav-button exam-skip-button" type="button">
+          Skip
+        </button>
+        <button id="nextQuestion" class="btn btn-primary exam-nav-button" type="button" disabled>
+          Next
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"></path></svg>
+        </button>
+        <button id="submitExamButton" class="btn btn-primary exam-nav-button exam-submit-button" type="submit" hidden disabled>
+          <span id="submitExamLabel">Submit exam</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4L16 6"></path></svg>
+        </button>
+      </div>
+    </form>
+
+    <aside class="question-palette" aria-labelledby="questionPaletteTitle">
+      <div class="question-palette-heading">
+        <div>
+          <p class="question-palette-eyebrow">YOUR PROGRESS</p>
+          <h2 id="questionPaletteTitle">Question palette</h2>
+        </div>
+        <span class="question-palette-count" id="questionPaletteProgress">0/{{ questions|length }}</span>
+      </div>
+      <div class="question-palette-grid">
+        {% for q in questions %}
+        <button class="question-palette-item{% if loop.first %} is-current{% endif %}" type="button" data-index="{{ loop.index0 }}" aria-label="Question {{ loop.index }}{% if loop.first %}, current{% else %}, not visited{% endif %}">{{ loop.index }}</button>
+        {% endfor %}
+      </div>
+      <div class="question-palette-legend" aria-label="Question status key">
+        <span><i class="legend-current"></i>Current</span>
+        <span><i class="legend-answered"></i>Answered</span>
+        <span><i class="legend-skipped"></i>Skipped</span>
+        <span><i class="legend-unanswered"></i>Not answered</span>
+      </div>
+      <p class="question-palette-note">Select an answer and use Next to unlock each new question. You can revisit earlier questions at any time.</p>
+    </aside>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}
+
+
+{% block scripts %}
+{% if questions and not error %}
+<script nonce="{{ request.state.csp_nonce }}">
+const examContainer = document.querySelector('.exam-container');
+const totalQ = Number(examContainer.dataset.questionCount);
+const deadline = (Number(examContainer.dataset.startedAtEpoch) + (Number(examContainer.dataset.durationMinutes) * 60)) * 1000;
+let isSubmitting = false;
+let timerInterval;
+let currentQuestionIndex = 0;
+const skippedQuestions = new Set();
+
+const questionCards = Array.from(document.querySelectorAll('.question-card'));
+const paletteButtons = Array.from(document.querySelectorAll('.question-palette-item'));
+const previousButton = document.getElementById('previousQuestion');
+const skipButton = document.getElementById('skipQuestion');
+const nextButton = document.getElementById('nextQuestion');
+const submitButton = document.getElementById('submitExamButton');
+const navigationHint = document.getElementById('questionNavigationHint');
+const savedAnswers = JSON.parse(examContainer.dataset.savedAnswers || '{}');
+const questionOrder = questionCards.map((card) => Number(card.dataset.qid));
+
+questionCards.forEach((card) => {
+  const selected = savedAnswers[card.dataset.qid];
+  if (!selected) return;
+  const input = card.querySelector(`input[value="${selected}"]`);
+  if (input) { input.checked = true; input.closest('.option-label').classList.add('selected'); }
+});
+
+async function saveProgress() {
+  const answers = {};
+  questionCards.forEach((card) => {
+    const selected = card.querySelector('input[type="radio"]:checked');
+    if (selected) answers[card.dataset.qid] = selected.value;
+  });
+  try {
+    await fetch(examContainer.dataset.saveUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers, question_order: questionOrder }) });
+  } catch (error) { /* A later autosave or final submission can retry. */ }
+}
+
+function markSelected(input) {
+  const labels = input.closest('.options').querySelectorAll('.option-label');
+  labels.forEach(l => l.classList.remove('selected'));
+  input.closest('.option-label').classList.add('selected');
+  skippedQuestions.delete(currentQuestionIndex);
+  updateProgress();
+  saveProgress();
+}
+
+function currentQuestionHasAnswer() {
+  return Boolean(questionCards[currentQuestionIndex].querySelector('input[type=radio]:checked'));
+}
+
+function updateProgress() {
+  const answered = questionCards.filter(card => card.querySelector('input[type=radio]:checked')).length;
+  document.getElementById('qProgress').textContent = `${answered} / ${totalQ} answered`;
+  document.getElementById('questionPaletteProgress').textContent = `${answered}/${totalQ}`;
+  document.getElementById('currentQuestionPosition').textContent = `Question ${currentQuestionIndex + 1} of ${totalQ}`;
+  document.querySelector('.exam-progress-track').setAttribute('aria-valuenow', String(currentQuestionIndex + 1));
+  document.getElementById('questionProgressFill').style.width = `${((currentQuestionIndex + 1) / totalQ) * 100}%`;
+
+  questionCards.forEach((card, index) => {
+    const isCurrent = index === currentQuestionIndex;
+    card.hidden = !isCurrent;
+    if (isCurrent) card.setAttribute('aria-current', 'step');
+    else card.removeAttribute('aria-current');
+
+    const paletteButton = paletteButtons[index];
+    const isAnswered = Boolean(card.querySelector('input[type=radio]:checked'));
+    const isSkipped = !isAnswered && skippedQuestions.has(index);
+    paletteButton.classList.toggle('is-current', isCurrent);
+    paletteButton.classList.toggle('is-answered', isAnswered);
+    paletteButton.classList.toggle('is-skipped', isSkipped);
+    paletteButton.classList.toggle('is-unanswered', !isAnswered && !isSkipped);
+    if (isCurrent) paletteButton.setAttribute('aria-current', 'step');
+    else paletteButton.removeAttribute('aria-current');
+    paletteButton.setAttribute(
+      'aria-label',
+      `Question ${index + 1}, ${isCurrent ? 'current, ' : ''}${isAnswered ? 'answered' : isSkipped ? 'skipped' : 'not answered'}`
+    );
+  });
+
+  previousButton.disabled = currentQuestionIndex === 0;
+  const isCurrentSkipped = !currentQuestionHasAnswer() && skippedQuestions.has(currentQuestionIndex);
+  skipButton.hidden = currentQuestionHasAnswer() || isCurrentSkipped;
+  nextButton.hidden = currentQuestionIndex === totalQ - 1;
+  nextButton.disabled = !currentQuestionHasAnswer() && !isCurrentSkipped;
+  submitButton.hidden = currentQuestionIndex !== totalQ - 1;
+  submitButton.disabled = !currentQuestionHasAnswer() && !isCurrentSkipped;
+  navigationHint.textContent = currentQuestionHasAnswer()
+    ? (currentQuestionIndex === totalQ - 1 ? 'Answer selected. You can submit your exam.' : 'Answer selected. Continue with Next.')
+    : isCurrentSkipped
+      ? 'This question is skipped. Continue with Next or revisit your answer.'
+      : (currentQuestionIndex === totalQ - 1 ? 'Choose an answer or skip this question to submit.' : 'Select an answer to unlock Next, or choose Skip.');
+}
+
+function showQuestion(index, moveFocus = false) {
+  if (index < 0 || index >= totalQ) return;
+  currentQuestionIndex = index;
+  updateProgress();
+  if (moveFocus) questionCards[index].querySelector('.question-text').focus();
+}
+
+function updateTimer() {
+  const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+  const display = document.getElementById('examTimer');
+  display.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
+  if (remaining <= 60) display.classList.add('is-warning');
+  if (remaining === 0) {
+    clearInterval(timerInterval);
+    submitExam(true);
+  }
+}
+
+nextButton.addEventListener('click', () => {
+  if (!currentQuestionHasAnswer() && !skippedQuestions.has(currentQuestionIndex)) {
+    navigationHint.textContent = 'Select an answer or choose Skip before continuing.';
+    return;
+  }
+  if (currentQuestionIndex < totalQ - 1) showQuestion(currentQuestionIndex + 1, true);
+});
+
+previousButton.addEventListener('click', () => {
+  if (currentQuestionIndex > 0) showQuestion(currentQuestionIndex - 1, true);
+});
+
+skipButton.addEventListener('click', () => {
+  if (currentQuestionHasAnswer()) return;
+  skippedQuestions.add(currentQuestionIndex);
+  if (currentQuestionIndex < totalQ - 1) showQuestion(currentQuestionIndex + 1, true);
+  else updateProgress();
+});
+
+paletteButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    showQuestion(index, true);
+  });
+});
+
+window.addEventListener('pagehide', () => {
+  const answers = {};
+  questionCards.forEach((card) => {
+    const selected = card.querySelector('input[type="radio"]:checked');
+    if (selected) answers[card.dataset.qid] = selected.value;
+  });
+  navigator.sendBeacon(examContainer.dataset.saveUrl, new Blob([JSON.stringify({ answers, question_order: questionOrder })], { type: 'application/json' }));
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && !isSubmitting) submitExam(true);
+});
+document.addEventListener('copy', (event) => { event.preventDefault(); });
+document.addEventListener('cut', (event) => { event.preventDefault(); });
+document.addEventListener('contextmenu', (event) => { event.preventDefault(); });
+
+document.querySelectorAll('.question-card input[type="radio"]').forEach((input) => {
+  input.addEventListener('change', () => markSelected(input));
+});
+
+async function submitExam(autoSubmit = false) {
+  if (isSubmitting) return;
+  if (!autoSubmit) {
+    const incompleteIndex = questionCards.findIndex(
+      (card, index) => !card.querySelector('input[type=radio]:checked') && !skippedQuestions.has(index)
+    );
+    if (incompleteIndex !== -1) {
+      showQuestion(incompleteIndex, true);
+      navigationHint.textContent = 'Answer or skip every question before submitting.';
+      return;
+    }
+  }
+  if (!autoSubmit) {
+    const skippedCount = skippedQuestions.size;
+    const message = skippedCount
+      ? `You skipped ${skippedCount} question${skippedCount === 1 ? '' : 's'}. They will be submitted without answers. Submit your exam?`
+      : 'Are you sure you want to submit? You cannot change answers after submitting.';
+    if (!confirm(message)) return;
+  }
+  isSubmitting = true;
+  clearInterval(timerInterval);
+  submitButton.disabled = true;
+  document.getElementById('submitExamLabel').textContent = autoSubmit ? 'Time ended — submitting...' : 'Submitting...';
+
+  const answers = [];
+  document.querySelectorAll('.question-card').forEach(card => {
+    const qid = parseInt(card.dataset.qid);
+    const selected = card.querySelector('input[type=radio]:checked');
+    answers.push({
+      question_id: qid,
+      selected_option: selected ? selected.value : ''
+    });
+  });
+
+  try {
+    const res = await fetch(examContainer.dataset.submitUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers })
+    });
+    const data = await res.json();
+    if (data.success) { window.location.href = window.pageUrl(data.redirect); return; }
+    alert(data.message || 'Submit failed');
+  } catch (error) {
+    alert('Unable to submit the examination. Please try again.');
+  } finally {
+    isSubmitting = false;
+    document.getElementById('submitExamLabel').textContent = 'Submit exam';
+    updateProgress();
+  }
+}
+
+document.getElementById('examForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  submitExam(false);
+});
+
+updateProgress();
+saveProgress();
+updateTimer();
+timerInterval = window.setInterval(updateTimer, 1000);
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+<aside class="app-sidebar" id="studentSidebar" aria-label="Student navigation">
+  <button class="student-sidebar-close" type="button" data-action="close-student-menu" aria-label="Close navigation menu">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  <a class="app-brand" href="https://unitechhub.com.ng">
+    <img src="/static/images/logo.png" alt="UNITECH HUB">
+    <span>UNITECH <em>HUB</em><small>CBT PORTAL</small></span>
+  </a>
+
+  <nav class="app-nav">
+    <p class="app-nav-label">Workspace</p>
+    <a class="app-nav-link {% if active_page == 'dashboard' %}is-active{% endif %}" href="/dashboard">
+      <span class="nav-dot"></span> My dashboard
+    </a>
+    <a class="app-nav-link {% if active_page == 'performance' %}is-active{% endif %}" href="/performance">
+      <span class="nav-dot"></span> My performance
+    </a>
+    <a class="app-nav-link {% if active_page == 'profile' %}is-active{% endif %}" href="/profile">
+      <span class="nav-dot"></span> My profile
+    </a>
+  </nav>
+
+  <div class="app-sidebar-bottom">
+    <div class="app-user">
+      <span class="app-avatar" data-user-initial>{{ user.name[:1]|upper }}</span>
+      <span><strong data-user-name>{{ user.name }}</strong><small>Student account</small></span>
+    </div>
+    <a class="app-signout" href="#" data-action="logout">Sign out</a>
+  </div>
+</aside>

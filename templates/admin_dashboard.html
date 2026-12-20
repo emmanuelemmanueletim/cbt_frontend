@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard - UNITECH HUB CBT{% endblock %}
+{% block body_class %}app-body{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+{% set active_page = 'admin-dashboard' %}
+<div class="app-shell">
+  {% include "_admin_sidebar.html" %}
+
+  <main class="app-main">
+    <header class="app-mobile-bar">
+      <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-controls="adminSidebar" aria-expanded="false" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="app-mobile-brand" href="https://unitechhub.com.ng">UNITECH <em>HUB</em></a>
+      <a href="#" data-action="logout">Sign out</a>
+    </header>
+
+    <div class="app-content">
+      <header class="app-page-heading app-page-heading-action">
+        <div>
+          <p class="app-eyebrow">ADMINISTRATION</p>
+          <h1>Platform overview</h1>
+          <p>Manage examinations, questions, and student access from one place.</p>
+        </div>
+        <a href="/admin/exams/create" class="btn app-primary-action">Create examination</a>
+      </header>
+
+      <section class="dashboard-stats admin-stats" aria-label="Platform summary">
+        <article class="dashboard-stat">
+          <span class="stat-label">Total examinations</span>
+          <strong>{{ exams|length }}</strong>
+          <small>Across your CBT platform</small>
+        </article>
+        <article class="dashboard-stat">
+          <span class="stat-label">Active rooms</span>
+          <strong>{{ exams|selectattr('is_active')|list|length }}</strong>
+          <small>Visible to students now</small>
+        </article>
+        <article class="dashboard-stat">
+          <span class="stat-label">Registered students</span>
+          <strong>{{ users_count }}</strong>
+          <small>Student accounts on the platform</small>
+        </article>
+        <article class="dashboard-stat dashboard-stat-accent">
+          <span class="stat-label">Question bank</span>
+          <strong>{{ exams|sum(attribute='question_count') }}</strong>
+          <small>Questions across all examinations</small>
+        </article>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="exam-management">
+        <div class="section-heading">
+          <div>
+            <p class="app-eyebrow">EXAMINATION MANAGEMENT</p>
+            <h2 id="exam-management">Your examinations</h2>
+          </div>
+          <a href="/admin/exams/create" class="section-action">Add examination</a>
+        </div>
+
+        {% if exams %}
+        <div class="dashboard-table-card table-wrap">
+          <table class="dashboard-table admin-exam-table">
+            <thead>
+              <tr>
+                <th>Examination</th>
+                <th>Questions</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for exam in exams %}
+              <tr>
+                <td>
+                  <strong>{{ exam.name }}</strong>
+                  {% if exam.description %}<small class="table-description">{{ exam.description[:70] }}{% if exam.description|length > 70 %}...{% endif %}</small>{% endif %}
+                </td>
+                <td>{{ exam.question_count }}</td>
+                <td>
+                  {% if exam.is_active %}
+                  <span class="status-pill status-active">Active</span>
+                  {% else %}
+                  <span class="status-pill status-inactive">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>{{ exam.created_at.strftime('%d %b %Y') if exam.created_at else '-' }}</td>
+                <td>
+                  <div class="table-actions">
+                    <a href="/admin/exams/{{ exam.id }}/questions" class="table-link">Questions</a>
+                    <a href="/admin/exams/{{ exam.id }}/edit" class="table-link">Edit</a>
+                    <button class="table-danger" data-action="delete-exam" data-exam-id="{{ exam.id }}" data-exam-name="{{ exam.name }}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="dashboard-empty-state">
+          <h3>Your examination workspace is ready</h3>
+          <p>Create your first examination room, then add questions for your students.</p>
+          <a href="/admin/exams/create" class="btn app-primary-action">Create examination</a>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ request.state.csp_nonce }}">
+async function deleteExam(id, name) {
+  if (!confirm(`Delete examination "${name}" and all its questions?`)) return;
+  try {
+    const res = await adminRequest(`/api/admin/exams/${id}/delete`, { method: 'POST' });
+    if (!res) return;
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = window.pageUrl(data.redirect || '/admin');
+      return;
+    }
+    alert(data.message || 'Unable to delete examination');
+  } catch (error) {
+    alert('Unable to delete examination. Please try again.');
+  }
+}
+</script>
+{% endblock %}

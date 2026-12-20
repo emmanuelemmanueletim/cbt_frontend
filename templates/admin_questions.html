@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Questions - {{ exam.name }}{% endblock %}
+{% block body_class %}app-body{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+{% set active_page = 'question-bank' %}
+<div class="app-shell">
+  {% include "_admin_sidebar.html" %}
+  <main class="app-main">
+    <header class="app-mobile-bar">
+      <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-controls="adminSidebar" aria-expanded="false" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="app-mobile-brand" href="https://unitechhub.com.ng">UNITECH <em>HUB</em></a>
+      <a href="#" data-action="logout">Sign out</a>
+    </header>
+    <div class="app-content">
+      <header class="app-page-heading app-page-heading-action">
+        <div>
+          <p class="app-eyebrow">QUESTION WORKSPACE</p>
+          <h1>{{ exam.name }}</h1>
+          <p>Add and manage questions for this course only.</p>
+        </div>
+        <a href="/admin/questions" class="app-header-link">Change course</a>
+      </header>
+
+      <section class="course-context-card" aria-label="Selected course">
+        <div><span class="course-context-label">SELECTED COURSE</span><strong>{{ exam.name }}</strong><small>{{ questions|length }} question{{ 's' if questions|length != 1 else '' }} currently in this course</small></div>
+        <div class="course-context-actions"><a href="/api/admin/exams/{{ exam.id }}/results.pdf" class="table-link">Download results PDF</a><a href="/admin/exams/{{ exam.id }}/edit" class="table-link">Edit course</a></div>
+      </section>
+
+      <section class="admin-security-banner" aria-label="Administrator security">
+        <span class="security-indicator" aria-hidden="true"></span>
+        <div><strong>Password-protected changes</strong><p>Confirm your password before adding or deleting questions. Confirmation expires after 15 minutes.</p></div>
+        <button type="button" class="security-confirm-button" data-action="open-admin-password">Confirm access</button>
+      </section>
+
+      <section class="question-editor-card" aria-labelledby="add-question-heading">
+        <div class="section-heading">
+          <div><p class="app-eyebrow">NEW QUESTION</p><h2 id="add-question-heading">Add a question to {{ exam.name }}</h2></div>
+        </div>
+        <div class="form-error" id="error" role="alert"></div>
+        <div class="form-success" id="success" role="status"></div>
+        <form id="qForm">
+          <div class="form-group">
+            <label for="question_text">Question</label>
+            <textarea id="question_text" name="question_text" class="form-control" required placeholder="Write the question students should answer"></textarea>
+          </div>
+          <div class="question-options-grid">
+            <div class="form-group"><label for="option_a"><span class="option-label-letter">A</span> Option A</label><input type="text" id="option_a" name="option_a" class="form-control" required placeholder="First answer option"></div>
+            <div class="form-group"><label for="option_b"><span class="option-label-letter">B</span> Option B</label><input type="text" id="option_b" name="option_b" class="form-control" required placeholder="Second answer option"></div>
+            <div class="form-group"><label for="option_c"><span class="option-label-letter">C</span> Option C</label><input type="text" id="option_c" name="option_c" class="form-control" required placeholder="Third answer option"></div>
+            <div class="form-group"><label for="option_d"><span class="option-label-letter">D</span> Option D</label><input type="text" id="option_d" name="option_d" class="form-control" required placeholder="Fourth answer option"></div>
+          </div>
+          <div class="question-form-footer">
+            <div class="form-group"><label for="correct_option">Correct answer</label><select id="correct_option" name="correct_option" class="form-control" required><option value="">Choose an option</option><option value="A">Option A</option><option value="B">Option B</option><option value="C">Option C</option><option value="D">Option D</option></select></div>
+            <button type="submit" class="btn app-primary-action">Add question</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="csv-upload-card" aria-labelledby="csv-upload-heading">
+        <div><p class="app-eyebrow">BULK UPLOAD</p><h2 id="csv-upload-heading">Upload questions from CSV</h2><p>Required columns: <code>question_text, option_a, option_b, option_c, option_d, correct_option</code>. Use A, B, C, or D for the correct option.</p></div>
+        <form id="csvForm" class="csv-upload-form"><input type="file" id="csv_file" name="csv_file" accept=".csv,text/csv" required><button type="submit" class="btn btn-secondary">Upload CSV</button></form>
+        <div class="form-error" id="csvError" role="alert"></div><div class="form-success" id="csvSuccess" role="status"></div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="existing-questions">
+        <div class="section-heading"><div><p class="app-eyebrow">COURSE QUESTIONS</p><h2 id="existing-questions">Existing questions</h2></div><span class="section-count">{{ questions|length }} total</span></div>
+        {% if questions %}
+        <div class="question-list">
+          {% for q in questions %}
+          <article class="managed-question-card">
+            <div class="managed-question-top"><span class="question-index">{{ loop.index }}</span><button class="table-danger" data-action="delete-question" data-question-id="{{ q.id }}">Delete</button></div>
+            <h3>{{ q.question_text }}</h3>
+            <div class="managed-options">
+              {% for key, value in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+              <div class="managed-option {% if q.correct_option == key %}is-correct{% endif %}"><span>{{ key }}</span>{{ value }}{% if q.correct_option == key %}<small>Correct answer</small>{% endif %}</div>
+              {% endfor %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="dashboard-empty-state"><h3>This course has no questions yet</h3><p>Use the form above to add its first question.</p></div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ request.state.csp_nonce }}">
+document.getElementById('qForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = document.getElementById('error');
+  const success = document.getElementById('success');
+  const button = event.target.querySelector('button[type="submit"]');
+  error.style.display = 'none';
+  success.style.display = 'none';
+  button.disabled = true;
+  button.textContent = 'Adding...';
+  try {
+    const response = await adminRequest('/api/admin/exams/{{ exam.id }}/questions', { method: 'POST', body: new FormData(event.target) });
+    if (!response) return;
+    const data = await response.json();
+    if (!data.success) {
+      error.textContent = data.message || 'Unable to add question';
+      error.style.display = 'block';
+      return;
+    }
+    success.textContent = 'Question added successfully.';
+    success.style.display = 'block';
+    window.setTimeout(() => window.location.reload(), 450);
+  } catch (requestError) {
+    error.textContent = 'Unable to add question. Please try again.';
+    error.style.display = 'block';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Add question';
+  }
+});
+
+async function deleteQuestion(id) {
+  if (!confirm('Delete this question? This cannot be undone.')) return;
+  try {
+    const response = await adminRequest(`/api/admin/questions/${id}/delete`, { method: 'POST' });
+    if (!response) return;
+    const data = await response.json();
+    if (data.success) {
+      window.location.reload();
+      return;
+    }
+    alert(data.message || 'Unable to delete question');
+  } catch (requestError) {
+    alert('Unable to delete question. Please try again.');
+  }
+}
+
+document.getElementById('csvForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = document.getElementById('csvError');
+  const success = document.getElementById('csvSuccess');
+  const button = event.target.querySelector('button[type="submit"]');
+  error.style.display = 'none'; success.style.display = 'none';
+  button.disabled = true; button.textContent = 'Uploading...';
+  try {
+    const response = await adminRequest('/api/admin/exams/{{ exam.id }}/questions/upload-csv', { method: 'POST', body: new FormData(event.target) });
+    if (!response) return;
+    const data = await response.json();
+    if (!data.success) { error.textContent = data.message || 'Upload failed'; error.style.display = 'block'; return; }
+    success.textContent = data.message; success.style.display = 'block';
+    window.setTimeout(() => window.location.reload(), 600);
+  } catch (requestError) {
+    error.textContent = 'Unable to upload CSV. Please try again.'; error.style.display = 'block';
+  } finally { button.disabled = false; button.textContent = 'Upload CSV'; }
+});
+</script>
+{% endblock %}

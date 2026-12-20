@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Exam List & Downloads - UNITECH HUB CBT{% endblock %}
+{% block body_class %}app-body{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+{% set active_page = 'exam-list' %}
+<div class="app-shell">
+  {% include "_admin_sidebar.html" %}
+  <main class="app-main">
+    <header class="app-mobile-bar">
+      <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-controls="adminSidebar" aria-expanded="false" aria-label="Open navigation menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="app-mobile-brand" href="https://unitechhub.com.ng">UNITECH <em>HUB</em></a>
+      <a href="#" data-action="logout">Sign out</a>
+    </header>
+    <div class="app-content">
+      <header class="app-page-heading app-page-heading-action">
+        <div><p class="app-eyebrow">EXAMINATION ARCHIVE</p><h1>Exam list & downloads</h1><p>Review every created examination and download its results or complete question sheet.</p></div>
+        <a href="/admin/exams/create" class="btn app-primary-action">Create examination</a>
+      </header>
+
+      {% if exams %}
+      <section class="exam-download-list" aria-label="Created examinations">
+        {% for exam in exams %}
+        <article class="exam-download-card">
+          <div class="exam-download-main">
+            <span class="course-selector-number">{{ '%02d'|format(loop.index) }}</span>
+            <div><h2>{{ exam.name }}</h2><p>{{ exam.description or 'No course description has been added.' }}</p>{% if exam.archived %}<span class="status-pill status-inactive">Archived exam</span>{% endif %}</div>
+          </div>
+          <div class="exam-download-meta"><span>{{ exam.question_count }} question{{ 's' if exam.question_count != 1 else '' }}</span><span>{{ exam.submission_count }} submission{{ 's' if exam.submission_count != 1 else '' }}</span><span class="status-pill {% if exam.is_active %}status-active{% else %}status-inactive{% endif %}">{% if exam.is_active %}Active{% else %}Inactive{% endif %}</span></div>
+          <div class="exam-download-actions">
+            <a class="download-button" href="/api/admin/exams/{{ exam.id }}/results.pdf">Download results PDF</a>
+            {% if not exam.archived %}
+            <a class="download-button download-button-secondary" href="/api/admin/exams/{{ exam.id }}/questions.pdf">Download questions PDF</a>
+            <a class="table-link" href="/admin/exams/{{ exam.id }}/questions">Manage questions</a>
+            {% endif %}
+            {% if exam.result_released %}
+            <span class="status-pill status-active">Results released to students</span>
+            {% elif exam.submission_count %}
+            <small class="release-results-help">Download and post the results PDF to your group first, then release students' private records here.</small>
+            <button class="download-button release-results-button" type="button" data-exam-id="{{ exam.id }}" data-exam-name="{{ exam.name }}">Release results to students</button>
+            {% else %}
+            <button class="download-button release-results-button" type="button" disabled>No results to release</button>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </section>
+      {% else %}
+      <div class="dashboard-empty-state"><h3>No examinations created yet</h3><p>Create an examination first, then its downloads will appear here.</p><a href="/admin/exams/create" class="btn app-primary-action">Create examination</a></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ request.state.csp_nonce }}">
+async function releaseExamResults(examId, examName, button) {
+  if (!confirm(`Release the results for "${examName}" to students? They will be able to see their scores and performance records.`)) return;
+  button.disabled = true;
+  button.textContent = 'Releasing results...';
+  try {
+    const response = await adminRequest(`/api/admin/exams/${examId}/release-results`, {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrfToken() },
+    });
+    if (!response) {
+      button.disabled = false;
+      button.textContent = 'Release results to students';
+      return;
+    }
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Unable to release results');
+    }
+    window.location.href = window.pageUrl(data.redirect || '/admin/exams');
+  } catch (error) {
+    alert(error.message || 'Unable to release results. Please try again.');
+    button.disabled = false;
+    button.textContent = 'Release results to students';
+  }
+}
+
+document.querySelectorAll('.release-results-button[data-exam-id]').forEach((button) => {
+  button.addEventListener('click', () => {
+    releaseExamResults(button.dataset.examId, button.dataset.examName, button);
+  });
+});
+</script>
+{% endblock %}

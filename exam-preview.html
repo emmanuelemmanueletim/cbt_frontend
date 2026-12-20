@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample examination — UNITECH HUB CBT</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('cbt-theme');
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : (systemPrefersDark ? 'dark' : 'light');
+    } catch (error) {
+      document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="/static/images/logo.png">
+</head>
+<body class="">
+  
+<header class="exam-header">
+  <div class="exam-header-course">
+    <span class="exam-header-eyebrow">EXAMINATION IN PROGRESS</span>
+    <h2>Sample examination</h2>
+  </div>
+  <div class="exam-header-meta">
+    <span class="exam-header-progress" id="qProgress" aria-live="polite">0 / 3 answered</span>
+    <span class="exam-timer-wrap"><span class="exam-timer-label">TIME LEFT</span><span class="exam-timer" id="examTimer" aria-live="polite">30:00</span></span>
+    <span class="exam-one-attempt">One attempt only</span>
+  </div>
+</header>
+
+
+  
+<main class="container exam-container">
+  
+  <div class="exam-workspace">
+    <form id="examForm" class="exam-question-panel">
+      <div class="exam-question-progress">
+        <div class="exam-question-progress-copy">
+          <span class="exam-question-progress-label" id="currentQuestionPosition">Question 1 of 3</span>
+          <span class="exam-question-progress-hint" id="questionNavigationHint" aria-live="polite">Select an answer to unlock Next.</span>
+        </div>
+        <div class="exam-progress-track" role="progressbar" aria-label="Question position" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+          <span id="questionProgressFill"></span>
+        </div>
+      </div>
+
+      <div class="exam-question-list">
+        
+        <section class="question-card" data-qid="11" data-index="0" aria-labelledby="question-text-11" >
+          <div class="question-num">QUESTION 1</div>
+          <h1 class="question-text" id="question-text-11" tabindex="-1">First question?</h1>
+          <fieldset class="options">
+            <legend class="visually-hidden">Choose one answer</legend>
+            <label class="option-label">
+              <input type="radio" name="q_11" value="A" onchange="markSelected(this)">
+              <span class="option-letter">A</span>
+              <span>One</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_11" value="B" onchange="markSelected(this)">
+              <span class="option-letter">B</span>
+              <span>Two</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_11" value="C" onchange="markSelected(this)">
+              <span class="option-letter">C</span>
+              <span>Three</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_11" value="D" onchange="markSelected(this)">
+              <span class="option-letter">D</span>
+              <span>Four</span>
+            </label>
+          </fieldset>
+        </section>
+        
+        <section class="question-card" data-qid="12" data-index="1" aria-labelledby="question-text-12" hidden>
+          <div class="question-num">QUESTION 2</div>
+          <h1 class="question-text" id="question-text-12" tabindex="-1">Second question?</h1>
+          <fieldset class="options">
+            <legend class="visually-hidden">Choose one answer</legend>
+            <label class="option-label">
+              <input type="radio" name="q_12" value="A" onchange="markSelected(this)">
+              <span class="option-letter">A</span>
+              <span>One</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_12" value="B" onchange="markSelected(this)">
+              <span class="option-letter">B</span>
+              <span>Two</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_12" value="C" onchange="markSelected(this)">
+              <span class="option-letter">C</span>
+              <span>Three</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_12" value="D" onchange="markSelected(this)">
+              <span class="option-letter">D</span>
+              <span>Four</span>
+            </label>
+          </fieldset>
+        </section>
+        
+        <section class="question-card" data-qid="13" data-index="2" aria-labelledby="question-text-13" hidden>
+          <div class="question-num">QUESTION 3</div>
+          <h1 class="question-text" id="question-text-13" tabindex="-1">Third question?</h1>
+          <fieldset class="options">
+            <legend class="visually-hidden">Choose one answer</legend>
+            <label class="option-label">
+              <input type="radio" name="q_13" value="A" onchange="markSelected(this)">
+              <span class="option-letter">A</span>
+              <span>One</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_13" value="B" onchange="markSelected(this)">
+              <span class="option-letter">B</span>
+              <span>Two</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_13" value="C" onchange="markSelected(this)">
+              <span class="option-letter">C</span>
+              <span>Three</span>
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q_13" value="D" onchange="markSelected(this)">
+              <span class="option-letter">D</span>
+              <span>Four</span>
+            </label>
+          </fieldset>
+        </section>
+        
+      </div>
+
+      <div class="exam-navigation" role="group" aria-label="Question navigation">
+        <button id="previousQuestion" class="btn btn-secondary exam-nav-button" type="button" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5m5 5-5-5 5-5"></path></svg>
+          Previous
+        </button>
+        <span class="exam-navigation-spacer"></span>
+        <button id="skipQuestion" class="btn btn-secondary exam-nav-button exam-skip-button" type="button">
+          Skip
+        </button>
+        <button id="nextQuestion" class="btn btn-primary exam-nav-button" type="button" disabled>
+          Next
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"></path></svg>
+        </button>
+        <button id="submitExamButton" class="btn btn-primary exam-nav-button exam-submit-button" type="submit" hidden disabled>
+          <span id="submitExamLabel">Submit exam</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4L16 6"></path></svg>
+        </button>
+      </div>
+    </form>
+
+    <aside class="question-palette" aria-labelledby="questionPaletteTitle">
+      <div class="question-palette-heading">
+        <div>
+          <p class="question-palette-eyebrow">YOUR PROGRESS</p>
+          <h2 id="questionPaletteTitle">Question palette</h2>
+        </div>
+        <span class="question-palette-count" id="questionPaletteProgress">0/3</span>
+      </div>
+      <div class="question-palette-grid">
+        
+        <button class="question-palette-item is-current" type="button" data-index="0" aria-label="Question 1, current" >1</button>
+        
+        <button class="question-palette-item" type="button" data-index="1" aria-label="Question 2, not visited" disabled>2</button>
+        
+        <button class="question-palette-item" type="button" data-index="2" aria-label="Question 3, not visited" disabled>3</button>
+        
+      </div>
+      <div class="question-palette-legend" aria-label="Question status key">
+        <span><i class="legend-current"></i>Current</span>
+        <span><i class="legend-answered"></i>Answered</span>
+        <span><i class="legend-skipped"></i>Skipped</span>
+        <span><i class="legend-unanswered"></i>Not answered</span>
+      </div>
+      <p class="question-palette-note">Select an answer and use Next to unlock each new question. You can revisit earlier questions at any time.</p>
+    </aside>
+  </div>
+  
+</main>
+
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.5 8.5 0 1 0 20.2 15.6Z"/></svg>
+    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+    <span class="theme-toggle-label">Dark mode</span>
+  </button>
+
+  
+
+  
+
+  <script>
+    function csrfToken() {
+      const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function setTheme(theme, savePreference) {
+      document.documentElement.dataset.theme = theme;
+      const dark = theme === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggle.querySelector('.theme-toggle-label').textContent = dark ? 'Light mode' : 'Dark mode';
+      if (savePreference) {
+        try {
+          localStorage.setItem('cbt-theme', theme);
+        } catch (error) {
+          // Keep the selected theme for this page when storage is unavailable.
+        }
+      }
+    }
+
+    setTheme(document.documentElement.dataset.theme, false);
+    themeToggle.addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+    });
+    const updateSystemTheme = (event) => {
+      try {
+        if (!localStorage.getItem('cbt-theme')) setTheme(event.matches ? 'dark' : 'light', false);
+      } catch (error) {
+        setTheme(event.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (systemTheme.addEventListener) systemTheme.addEventListener('change', updateSystemTheme);
+    else if (systemTheme.addListener) systemTheme.addListener(updateSystemTheme);
+
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (resource, options = {}) => {
+      const method = (options.method || 'GET').toUpperCase();
+      const url = typeof resource === 'string' ? resource : resource.url;
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && url.startsWith('/api/')) {
+        const headers = new Headers(options.headers || {});
+        headers.set('X-CSRF-Token', csrfToken());
+        options.headers = headers;
+      }
+      return nativeFetch(resource, options);
+    };
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+  </script>
+  
+  
+
+<script>
+const totalQ = 3;
+const deadline = (1797715694 + (30 * 60)) * 1000;
+let isSubmitting = false;
+let timerInterval;
+let currentQuestionIndex = 0;
+const skippedQuestions = new Set();
+
+const questionCards = Array.from(document.querySelectorAll('.question-card'));
+const paletteButtons = Array.from(document.querySelectorAll('.question-palette-item'));
+const previousButton = document.getElementById('previousQuestion');
+const skipButton = document.getElementById('skipQuestion');
+const nextButton = document.getElementById('nextQuestion');
+const submitButton = document.getElementById('submitExamButton');
+const navigationHint = document.getElementById('questionNavigationHint');
+
+function markSelected(input) {
+  const labels = input.closest('.options').querySelectorAll('.option-label');
+  labels.forEach(l => l.classList.remove('selected'));
+  input.closest('.option-label').classList.add('selected');
+  skippedQuestions.delete(currentQuestionIndex);
+  updateProgress();
+}
+
+function currentQuestionHasAnswer() {
+  return Boolean(questionCards[currentQuestionIndex].querySelector('input[type=radio]:checked'));
+}
+
+function updateProgress() {
+  const answered = questionCards.filter(card => card.querySelector('input[type=radio]:checked')).length;
+  document.getElementById('qProgress').textContent = `${answered} / ${totalQ} answered`;
+  document.getElementById('questionPaletteProgress').textContent = `${answered}/${totalQ}`;
+  document.getElementById('currentQuestionPosition').textContent = `Question ${currentQuestionIndex + 1} of ${totalQ}`;
+  document.querySelector('.exam-progress-track').setAttribute('aria-valuenow', String(currentQuestionIndex + 1));
+  document.getElementById('questionProgressFill').style.width = `${((currentQuestionIndex + 1) / totalQ) * 100}%`;
+
+  questionCards.forEach((card, index) => {
+    const isCurrent = index === currentQuestionIndex;
+    card.hidden = !isCurrent;
+    if (isCurrent) card.setAttribute('aria-current', 'step');
+    else card.removeAttribute('aria-current');
+
+    const paletteButton = paletteButtons[index];
+    const isAnswered = Boolean(card.querySelector('input[type=radio]:checked'));
+    const isSkipped = !isAnswered && skippedQuestions.has(index);
+    paletteButton.disabled = index > currentQuestionIndex;
+    paletteButton.classList.toggle('is-current', isCurrent);
+    paletteButton.classList.toggle('is-answered', isAnswered);
+    paletteButton.classList.toggle('is-skipped', isSkipped);
+    paletteButton.classList.toggle('is-unanswered', !isAnswered && !isSkipped);
+    if (isCurrent) paletteButton.setAttribute('aria-current', 'step');
+    else paletteButton.removeAttribute('aria-current');
+    paletteButton.setAttribute(
+      'aria-label',
+      `Question ${index + 1}, ${isCurrent ? 'current, ' : ''}${isAnswered ? 'answered' : isSkipped ? 'skipped' : 'not answered'}`
+    );
+  });
+
+  previousButton.disabled = currentQuestionIndex === 0;
+  const isCurrentSkipped = !currentQuestionHasAnswer() && skippedQuestions.has(currentQuestionIndex);
+  skipButton.hidden = currentQuestionHasAnswer() || isCurrentSkipped;
+  nextButton.hidden = currentQuestionIndex === totalQ - 1;
+  nextButton.disabled = !currentQuestionHasAnswer() && !isCurrentSkipped;
+  submitButton.hidden = currentQuestionIndex !== totalQ - 1;
+  submitButton.disabled = !currentQuestionHasAnswer() && !isCurrentSkipped;
+  navigationHint.textContent = currentQuestionHasAnswer()
+    ? (currentQuestionIndex === totalQ - 1 ? 'Answer selected. You can submit your exam.' : 'Answer selected. Continue with Next.')
+    : isCurrentSkipped
+      ? 'This question is skipped. Continue with Next or revisit your answer.'
+      : (currentQuestionIndex === totalQ - 1 ? 'Choose an answer or skip this question to submit.' : 'Select an answer to unlock Next, or choose Skip.');
+}
+
+function showQuestion(index, moveFocus = false) {
+  if (index < 0 || index >= totalQ) return;
+  currentQuestionIndex = index;
+  updateProgress();
+  if (moveFocus) questionCards[index].querySelector('.question-text').focus();
+}
+
+function updateTimer() {
+  const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+  const display = document.getElementById('examTimer');
+  display.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
+  if (remaining <= 60) display.classList.add('is-warning');
+  if (remaining === 0) {
+    clearInterval(timerInterval);
+    submitExam(true);
+  }
+}
+
+nextButton.addEventListener('click', () => {
+  if (!currentQuestionHasAnswer() && !skippedQuestions.has(currentQuestionIndex)) {
+    navigationHint.textContent = 'Select an answer or choose Skip before continuing.';
+    return;
+  }
+  if (currentQuestionIndex < totalQ - 1) showQuestion(currentQuestionIndex + 1, true);
+});
+
+previousButton.addEventListener('click', () => {
+  if (currentQuestionIndex > 0) showQuestion(currentQuestionIndex - 1, true);
+});
+
+skipButton.addEventListener('click', () => {
+  if (currentQuestionHasAnswer()) return;
+  skippedQuestions.add(currentQuestionIndex);
+  if (currentQuestionIndex < totalQ - 1) showQuestion(currentQuestionIndex + 1, true);
+  else updateProgress();
+});
+
+paletteButtons.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    if (index <= currentQuestionIndex) showQuestion(index, true);
+  });
+});
+
+async function submitExam(autoSubmit = false) {
+  if (isSubmitting) return;
+  if (!autoSubmit) {
+    const incompleteIndex = questionCards.findIndex(
+      (card, index) => !card.querySelector('input[type=radio]:checked') && !skippedQuestions.has(index)
+    );
+    if (incompleteIndex !== -1) {
+      showQuestion(incompleteIndex, true);
+      navigationHint.textContent = 'Answer or skip every question before submitting.';
+      return;
+    }
+  }
+  if (!autoSubmit) {
+    const skippedCount = skippedQuestions.size;
+    const message = skippedCount
+      ? `You skipped ${skippedCount} question${skippedCount === 1 ? '' : 's'}. They will be submitted without answers. Submit your exam?`
+      : 'Are you sure you want to submit? You cannot change answers after submitting.';
+    if (!confirm(message)) return;
+  }
+  isSubmitting = true;
+  clearInterval(timerInterval);
+  submitButton.disabled = true;
+  document.getElementById('submitExamLabel').textContent = autoSubmit ? 'Time ended — submitting...' : 'Submitting...';
+
+  const answers = [];
+  document.querySelectorAll('.question-card').forEach(card => {
+    const qid = parseInt(card.dataset.qid);
+    const selected = card.querySelector('input[type=radio]:checked');
+    answers.push({
+      question_id: qid,
+      selected_option: selected ? selected.value : ''
+    });
+  });
+
+  try {
+    const res = await fetch('/api/exams/1/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers })
+    });
+    const data = await res.json();
+    if (data.success) { window.location.href = data.redirect; return; }
+    alert(data.message || 'Submit failed');
+  } catch (error) {
+    alert('Unable to submit the examination. Please try again.');
+  } finally {
+    isSubmitting = false;
+    document.getElementById('submitExamLabel').textContent = 'Submit exam';
+    updateProgress();
+  }
+}
+
+document.getElementById('examForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  submitExam(false);
+});
+
+updateProgress();
+updateTimer();
+timerInterval = window.setInterval(updateTimer, 1000);
+</script>
+
+
+</body>
+</html>

@@ -1,7 +1,8 @@
 module.exports = {
   content: [
-    "./templates/dashboard.html",
-    "./templates/_student_sidebar.html",
+    "./dashboard.html",
+    "./profile.html",
+    "./performance.html",
   ],
   prefix: "tw-",
   corePlugins: {

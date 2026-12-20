@@ -5,52 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login - UNITECH HUB CBT</title>
   <link rel="stylesheet" href="./static/css/style.css">
-  <script>window.API_BASE_URL = 'https://cbt-unitechhub.vercel.app';</script>
+  <script src="./static/js/config.js"></script>
+  <script src="./static/js/app.js"></script>
 </head>
 <body class="auth-body">
   <main class="auth-page">
     <section class="auth-layout" aria-label="Student login">
-      <aside class="auth-intro">
-        <p class="auth-kicker">STUDENT PORTAL</p>
-        <h1>Welcome back.</h1>
-        <p class="auth-intro-copy">Sign in to continue your exam preparation and access your personal dashboard.</p>
-        <ul class="auth-benefits">
-          <li><span>01</span> Access your available examinations</li>
-          <li><span>02</span> Keep your results in one place</li>
-          <li><span>03</span> Learn at your own pace</li>
-        </ul>
-        <div class="auth-trust"><span></span> Secure learning environment</div>
-      </aside>
+      <aside class="auth-intro"><p class="auth-kicker">STUDENT PORTAL</p><h1>Welcome back.</h1><p class="auth-intro-copy">Sign in to continue your exam preparation and access your personal dashboard.</p><ul class="auth-benefits"><li><span>01</span> Access your available examinations</li><li><span>02</span> Keep your results in one place</li><li><span>03</span> Learn at your own pace</li></ul><div class="auth-trust"><span></span> Secure learning environment</div></aside>
       <div class="auth-panel">
-        <div class="auth-panel-heading">
-          <p class="auth-kicker">ACCOUNT ACCESS</p>
-          <h2>Sign in to your account</h2>
-          <p>Enter your details to continue.</p>
-        </div>
-        <p class="form-error" id="error" role="alert"></p>
+        <div class="auth-panel-heading"><p class="auth-kicker">ACCOUNT ACCESS</p><h2>Sign in to your account</h2><p>Enter your details to continue.</p></div>
+        <p class="form-error" id="error" role="alert" hidden></p>
         <form id="loginForm">
           <div class="form-group"><label for="email">Email address</label><input type="email" id="email" name="email" class="form-control" required autocomplete="email" placeholder="you@example.com"></div>
+          <div class="form-group" id="reactivationCodeGroup" hidden><label for="reactivationCode">Account reactivation code</label><input type="text" id="reactivationCode" name="reactivation_code" class="form-control" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="Enter the 4-digit code"></div>
           <div class="form-group"><label for="password">Password</label><input type="password" id="password" name="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password"></div>
           <button type="submit" class="btn btn-primary btn-block">Login</button>
         </form>
-        <p class="auth-footer">New to UNITECH HUB? <a href="./signup.html">Create an account</a></p>
+        <p class="auth-footer">New to UNITECH HUB? <a href="./signup.html">Create an account</a></p><p class="auth-footer"><a href="./admin_login.html">Administrator access</a></p>
       </div>
     </section>
   </main>
   <script>
-    const API_BASE_URL = window.API_BASE_URL || '';
-    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+    const loginForm = document.getElementById('loginForm');
+    let reactivationPending = false;
+    loginForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const error = document.getElementById('error');
-      const button = event.target.querySelector('button');
-      button.disabled = true; error.textContent = '';
+      const button = loginForm.querySelector('button[type="submit"]');
+      error.hidden = true; button.disabled = true; button.textContent = reactivationPending ? 'Verifying...' : 'Signing in...';
       try {
-        const response = await fetch('https://cbt-unitechhub.vercel.app/api/login', { method: 'POST', body: new FormData(event.target), credentials: 'include' });
-        const data = await response.json();
-        if (!data.success) throw new Error(data.message || 'Login failed');
-        window.location.href = './dashboard.html';
-      } catch (err) { error.textContent = err.message || 'Unable to sign in right now.'; }
-      finally { button.disabled = false; }
+        const data = reactivationPending ? await CBT.request('/api/account/reactivate', { method: 'POST', body: CBT.formData({ email: document.getElementById('email').value, code: document.getElementById('reactivationCode').value }) }) : await CBT.request('/api/login', { method: 'POST', body: new FormData(loginForm) });
+        if (data.verification_required) { reactivationPending = true; document.getElementById('reactivationCodeGroup').hidden = false; document.getElementById('password').disabled = true; document.getElementById('reactivationCode').required = true; document.getElementById('reactivationCode').focus(); return; }
+        CBT.navigate(data.redirect || '/dashboard');
+      } catch (requestError) { error.textContent = requestError.message || 'Unable to sign in right now.'; error.hidden = false; }
+      finally { button.disabled = false; button.textContent = reactivationPending ? 'Verify account' : 'Login'; }
     });
   </script>
 </body>

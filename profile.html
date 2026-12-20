@@ -15,6 +15,8 @@
 
   <!-- Font Awesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="./static/js/config.js"></script>
+  <script src="./static/js/app.js"></script>
 
   <style>
     :root {
@@ -436,7 +438,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a href="./index.html">
+        <a href="./index.html" data-action="logout">
           <i class="fa-solid fa-right-from-bracket"></i>
           Sign out
         </a>
@@ -632,10 +634,10 @@
     });
 
     // ========== Original API logic ==========
-    const API_BASE_URL = 'https://cbt-unitechhub.vercel.app';
+    const API_BASE_URL = CBT.API_BASE_URL;
 
     const request = (path, options = {}) =>
-      fetch(`${API_BASE_URL}${path}`, { ...options, credentials: 'include' });
+      CBT.apiFetch(path, options);
 
     const message = (text, error = false) => {
       const el = document.getElementById('message');

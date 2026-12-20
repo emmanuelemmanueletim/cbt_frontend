@@ -20,6 +20,28 @@
   --shadow-lg: 0 10px 40px rgba(11, 45, 92, 0.12);
 }
 
+.performance-trend {
+  display: flex;
+  align-items: end;
+  gap: 0.65rem;
+  min-height: 5rem;
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.performance-point {
+  display: grid;
+  min-width: 3.6rem;
+  padding: 0.55rem 0.35rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  text-align: center;
+}
+
+.performance-point strong { font-size: 0.78rem; }
+.performance-point small { color: var(--text-muted); font-size: 0.65rem; }
+
 * {
   box-sizing: border-box;
   margin: 0;

@@ -15,7 +15,7 @@
       <aside class="auth-intro"><p class="auth-kicker">STUDENT PORTAL</p><h1>Welcome back.</h1><p class="auth-intro-copy">Sign in to continue your exam preparation and access your personal dashboard.</p><ul class="auth-benefits"><li><span>01</span> Access your available examinations</li><li><span>02</span> Keep your results in one place</li><li><span>03</span> Learn at your own pace</li></ul><div class="auth-trust"><span></span> Secure learning environment</div></aside>
       <div class="auth-panel">
         <div class="auth-panel-heading"><p class="auth-kicker">ACCOUNT ACCESS</p><h2>Sign in to your account</h2><p>Enter your details to continue.</p></div>
-        <p class="form-error" id="error" role="alert" hidden></p>
+        <p class="form-error" id="error" role="alert" aria-live="assertive" hidden></p>
         <form id="loginForm">
           <div class="form-group"><label for="email">Email address</label><input type="email" id="email" name="email" class="form-control" required autocomplete="email" placeholder="you@example.com"></div>
           <div class="form-group" id="reactivationCodeGroup" hidden><label for="reactivationCode">Account reactivation code</label><input type="text" id="reactivationCode" name="reactivation_code" class="form-control" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="Enter the 4-digit code"></div>

@@ -62,10 +62,54 @@
     return fetch(apiUrl(path), requestOptions);
   }
 
-  async function json(response) {
-    const data = await response.json().catch(() => ({}));
+  function humanizeField(field) {
+    return String(field || '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, (character) => character.toUpperCase());
+  }
+
+  function errorText(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value.trim();
+    if (Array.isArray(value)) {
+      return value.map((item) => errorText(item)).filter(Boolean).join(' ');
+    }
+    if (typeof value === 'object') {
+      const direct = errorText(value.message) || errorText(value.msg) || errorText(value.detail) || errorText(value.error);
+      if (direct) {
+        const location = Array.isArray(value.loc) ? value.loc.filter((part) => !['body', 'query', 'path'].includes(String(part))).pop() : '';
+        return location ? `${humanizeField(location)}: ${direct}` : direct;
+      }
+      return Object.entries(value)
+        .map(([field, message]) => `${humanizeField(field)}: ${errorText(message)}`)
+        .filter((message) => !message.endsWith(': '))
+        .join(' ');
+    }
+    return '';
+  }
+
+  function requestFallback(path, status) {
+    if (/\/login$/.test(path) && [400, 401].includes(status)) return 'The email or password is incorrect.';
+    if (/\/signup\/verify$/.test(path) && [400, 401, 404, 422].includes(status)) return 'The verification code is invalid or has expired.';
+    if (/\/signup$/.test(path) && status === 409) return 'An account with this email already exists. Try signing in instead.';
+    if (/\/signup$/.test(path) && [400, 422].includes(status)) return 'We could not create the account. Check the information and try again.';
+    if (status === 401) return 'Your details could not be verified. Please check them and try again.';
+    if (status === 403) return 'You do not have permission to complete this action.';
+    if (status === 404) return 'The requested resource could not be found.';
+    if (status === 409) return 'This request conflicts with an existing account or record.';
+    if (status === 422) return 'Please check the information you entered and try again.';
+    if (status === 429) return 'Too many attempts. Please wait a moment and try again.';
+    if (status >= 500) return 'The service is temporarily unavailable. Please try again shortly.';
+    return 'The request could not be completed.';
+  }
+
+  async function json(response, fallbackMessage) {
+    const raw = await response.text().catch(() => '');
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { message: raw }; }
     if (!response.ok || data.success === false) {
-      const error = new Error(data.message || data.detail || 'The request could not be completed.');
+      const message = errorText(data.message) || errorText(data.detail) || errorText(data.error) || errorText(data.errors) || fallbackMessage || requestFallback('', response.status);
+      const error = new Error(message);
       error.status = response.status;
       error.data = data;
       throw error;
@@ -74,7 +118,8 @@
   }
 
   async function request(path, options) {
-    return json(await apiFetch(path, options));
+    const response = await apiFetch(path, options);
+    return json(response, requestFallback(path, response.status));
   }
 
   async function adminRequest(path, options) {

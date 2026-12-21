@@ -3922,3 +3922,14 @@ body.student-sidebar-open { overflow: hidden; }
     transition: none;
   }
 }
+/* Shared header and footer fragments */
+.site-header { background: #0a1a38; color: #fff; }
+.site-nav { max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.site-brand { color: #fff; font-weight: 800; letter-spacing: .04em; text-decoration: none; }
+.site-brand span { color: #f15a22; }
+.site-nav-links { display: flex; align-items: center; gap: 1.25rem; }
+.site-nav-links a, .site-footer a { color: inherit; text-decoration: none; }
+.site-nav-links a:hover, .site-footer a:hover { color: #f15a22; }
+.site-footer { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem; display: flex; justify-content: space-between; gap: 1rem; color: #64748b; font-size: .9rem; }
+.site-footer nav { display: flex; gap: 1rem; }
+@media (max-width: 600px) { .site-nav-links { gap: .65rem; font-size: .85rem; } .site-footer { flex-direction: column; } }

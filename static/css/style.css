@@ -1,5 +1,6 @@
 /* Generated using AppDeploy UI skill */
 /* UNITECH HUB CBT — Brand colors from unitechhub.com.ng */
+/* Generated using AppDeploy UI skill */
 :root {
   --primary: #0b2d5c;       /* deep navy blue */
   --primary-dark: #071f40;
@@ -2599,6 +2600,10 @@ select.form-control {
 .csv-upload-card .form-error, .csv-upload-card .form-success { grid-column: 1 / -1; margin: 0; }
 
 .exam-download-list { display: grid; gap: 0.85rem; }
+
+.exam-share-panel { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; padding-bottom: 0.75rem; border-bottom: 1px solid #edf2f5; color: #315d80; font-size: 0.72rem; font-weight: 800; }
+.exam-share-panel code { flex: 1 1 220px; overflow: hidden; color: #718799; font: 600 0.7rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.exam-share-panel .download-button { border: 0; cursor: pointer; font: inherit; }
 
 .exam-download-card {
   display: grid;

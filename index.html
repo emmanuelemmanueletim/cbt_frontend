@@ -77,7 +77,7 @@
       try {
         const data = reactivationPending ? await CBT.request('/api/account/reactivate', { method: 'POST', body: CBT.formData({ email: document.getElementById('email').value, code: document.getElementById('reactivationCode').value }) }) : await CBT.request('/api/login', { method: 'POST', body: new FormData(loginForm) });
         if (data.verification_required) { reactivationPending = true; document.getElementById('reactivationCodeGroup').hidden = false; document.getElementById('password').disabled = true; document.getElementById('reactivationCode').required = true; document.getElementById('reactivationCode').focus(); return; }
-        CBT.navigate(data.redirect || '/dashboard');
+        if (CBT.pendingExamAfterLogin()) CBT.navigate('/dashboard'); else CBT.navigate(data.redirect || '/dashboard');
       } catch (requestError) { error.textContent = requestError.message || 'Unable to sign in right now.'; error.hidden = false; }
       finally { button.disabled = false; button.textContent = reactivationPending ? 'Verify account' : 'Login'; }
     });

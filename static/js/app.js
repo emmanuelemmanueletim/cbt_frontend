@@ -175,6 +175,13 @@
     window.location.href = pageUrl(path);
   }
 
+  function pendingExamAfterLogin() {
+    const id = localStorage.getItem('pendingExamId');
+    if (!id) return false;
+    localStorage.removeItem('pendingExamId'); localStorage.removeItem('pendingExamName');
+    sessionStorage.setItem('sharedExamId', id); return true;
+  }
+
   async function logout() {
     try { await apiFetch('/api/logout', { method: 'POST' }); } finally { navigate('/login'); }
   }
@@ -199,6 +206,7 @@
     formatDate,
     showMessage,
     navigate,
+    pendingExamAfterLogin,
     pageUrl,
     logout,
     frontendOrigin,

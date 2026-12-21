@@ -670,6 +670,11 @@
       } catch (requestError) { error.textContent = requestError.message; error.hidden = false; }
       finally { button.disabled = false; }
     });
+    const sharedExamId = sessionStorage.getItem('sharedExamId');
+    if (sharedExamId) {
+      sessionStorage.removeItem('sharedExamId');
+      setTimeout(() => { const button = document.querySelector(`[data-id="${sharedExamId}"]`); if (button && !button.disabled) button.click(); }, 700);
+    }
   </script>
 </body>
 </html>

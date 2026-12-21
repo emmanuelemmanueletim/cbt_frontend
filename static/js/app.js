@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const apiOrigin = String(window.API_BASE_URL || 'https://cbt-unitechhub.vercel.app').replace(/\/$/, '');
+  const apiOrigin = String(window.API_BASE_URL || 'https://api.unitechhub.com.ng').replace(/\/$/, '');
   const frontendOrigin = window.location.origin === 'null' ? '' : window.location.origin;
 
   const pages = {

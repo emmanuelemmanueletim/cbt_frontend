@@ -8,7 +8,8 @@
   <script src="./static/js/config.js"></script>
   <script src="./static/js/app.js"></script>
 </head>
-<body class="auth-body">
+<body class="auth-body site-layout-body">
+  <div data-site-header></div>
   <main class="auth-page">
     <section class="auth-layout" aria-label="Student login">
       <aside class="auth-intro"><p class="auth-kicker">STUDENT PORTAL</p><h1>Welcome back.</h1><p class="auth-intro-copy">Sign in to continue your exam preparation and access your personal dashboard.</p><ul class="auth-benefits"><li><span>01</span> Access your available examinations</li><li><span>02</span> Keep your results in one place</li><li><span>03</span> Learn at your own pace</li></ul><div class="auth-trust"><span></span> Secure learning environment</div></aside>
@@ -41,5 +42,7 @@
       finally { button.disabled = false; button.textContent = reactivationPending ? 'Verify account' : 'Login'; }
     });
   </script>
+  <div data-site-footer></div>
+  <script src="./static/js/layout.js"></script>
 </body>
 </html>

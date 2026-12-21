@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /performance.html
+Disallow: /profile.html
+Disallow: /exam.html
+Disallow: /exam-preview.html
+Disallow: /result.html
+Disallow: /submission_success.html
+Disallow: /admin_dashboard.html
+Disallow: /admin_course_select.html
+Disallow: /admin_exam_form.html
+Disallow: /admin_exam_list.html
+Disallow: /admin_login.html
+Disallow: /admin_questions.html
+Disallow: /admin_settings.html
+
+Sitemap: https://cbt.unitechhub.com.ng/sitemap.xml

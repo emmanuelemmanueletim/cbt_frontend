@@ -297,6 +297,18 @@ a:hover {
   object-fit: contain;
 }
 
+.app-mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.app-mobile-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
 .app-brand em,
 .app-mobile-brand em {
   color: #be651b;

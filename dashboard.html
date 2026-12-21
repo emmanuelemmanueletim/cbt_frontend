@@ -150,6 +150,14 @@
       font-size: 1.35rem;
     }
 
+    .dashboard-loader__brand img,
+    .student-sidebar__logo {
+      width: 2.2rem;
+      height: 2.2rem;
+      flex: 0 0 auto;
+      object-fit: contain;
+    }
+
     .dashboard-loader__brand span {
       color: #fb7a3c;
     }
@@ -340,7 +348,7 @@
 
   <div class="dashboard-loader" id="dashboardLoader" role="status" aria-live="polite" aria-label="Loading dashboard">
     <div class="dashboard-loader__brand">
-      <i class="fa-solid fa-graduation-cap"></i>
+      <img src="./static/images/logo.png" alt="UNITECH HUB">
       UNITECH <span>HUB</span>
     </div>
     <div class="dashboard-loader__orb" aria-hidden="true">
@@ -360,7 +368,7 @@
     <aside class="student-sidebar text-white d-flex flex-column flex-shrink-0" id="studentSidebar">
       <div class="p-4 border-bottom border-white border-opacity-10">
         <a href="./dashboard.html" class="text-decoration-none text-white d-flex align-items-center gap-2 fw-bold fs-5">
-          <i class="fa-solid fa-graduation-cap text-orange-400"></i>
+          <img class="student-sidebar__logo" src="./static/images/logo.png" alt="UNITECH HUB">
           UNITECH <span class="text-orange-400 fw-semibold">HUB</span>
         </a>
       </div>

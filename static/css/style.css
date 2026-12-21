@@ -1449,6 +1449,10 @@ select.form-control {
   display: none;
 }
 
+.form-error:not([hidden]) {
+  display: block;
+}
+
 .form-success {
   background: #f0fdf4;
   color: var(--success);

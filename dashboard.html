@@ -86,6 +86,184 @@
       background: #f1f5f9;
     }
 
+    body.dashboard-is-loading {
+      overflow: hidden;
+    }
+
+    /* Full-page dashboard loading state */
+    .dashboard-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 36%, rgba(42, 86, 158, 0.32), transparent 30%),
+        linear-gradient(145deg, #061024 0%, #0a1a38 52%, #0f254d 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .dashboard-loader::before,
+    .dashboard-loader::after {
+      position: absolute;
+      width: 24rem;
+      height: 24rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      content: '';
+      pointer-events: none;
+    }
+
+    .dashboard-loader::before {
+      transform: translate(-34%, -28%);
+    }
+
+    .dashboard-loader::after {
+      transform: translate(34%, 28%) scale(0.72);
+      border-color: rgba(241, 90, 34, 0.2);
+    }
+
+    .dashboard-loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .dashboard-loader__brand {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .dashboard-loader__brand i {
+      color: #fb7a3c;
+      font-size: 1.35rem;
+    }
+
+    .dashboard-loader__brand span {
+      color: #fb7a3c;
+    }
+
+    .dashboard-loader__orb {
+      position: relative;
+      z-index: 1;
+      width: 5.5rem;
+      height: 5.5rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 0.75rem rgba(241, 90, 34, 0.05), 0 1.5rem 3rem rgba(0, 0, 0, 0.18);
+    }
+
+    .dashboard-loader__orb::before,
+    .dashboard-loader__orb::after {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px solid transparent;
+      border-top-color: #fb7a3c;
+      border-right-color: rgba(251, 122, 60, 0.25);
+      border-radius: 50%;
+      content: '';
+      animation: dashboardLoaderSpin 1.15s linear infinite;
+    }
+
+    .dashboard-loader__orb::after {
+      width: 72%;
+      height: 72%;
+      border-top-color: #9bb4db;
+      border-right-color: transparent;
+      animation-direction: reverse;
+      animation-duration: 0.85s;
+    }
+
+    .dashboard-loader__orb i {
+      color: #fff;
+      font-size: 1.35rem;
+    }
+
+    .dashboard-loader__title,
+    .dashboard-loader__message {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      text-align: center;
+    }
+
+    .dashboard-loader__title {
+      margin-top: 0.4rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .dashboard-loader__message {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 0.85rem;
+    }
+
+    .dashboard-loader__progress {
+      position: relative;
+      z-index: 1;
+      width: min(12rem, 55vw);
+      height: 0.22rem;
+      margin-top: 0.35rem;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .dashboard-loader__progress span {
+      display: block;
+      width: 42%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f15a22, #fda574);
+      animation: dashboardLoaderProgress 1.5s ease-in-out infinite;
+    }
+
+    .dashboard-app {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .dashboard-app.is-ready {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @keyframes dashboardLoaderSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes dashboardLoaderProgress {
+      0% { transform: translateX(-120%); }
+      50% { transform: translateX(145%); }
+      100% { transform: translateX(320%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dashboard-loader__orb::before,
+      .dashboard-loader__orb::after,
+      .dashboard-loader__progress span {
+        animation: none;
+      }
+    }
+
     /* Sidebar - pure navy from logo */
     .student-sidebar {
       width: 260px;
@@ -158,10 +336,24 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800">
+<body class="bg-slate-100 text-slate-800 dashboard-is-loading">
 
-  <!-- Mobile overlay -->
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="dashboard-loader" id="dashboardLoader" role="status" aria-live="polite" aria-label="Loading dashboard">
+    <div class="dashboard-loader__brand">
+      <i class="fa-solid fa-graduation-cap"></i>
+      UNITECH <span>HUB</span>
+    </div>
+    <div class="dashboard-loader__orb" aria-hidden="true">
+      <i class="fa-solid fa-chart-line"></i>
+    </div>
+    <p class="dashboard-loader__title">Preparing your workspace</p>
+    <p class="dashboard-loader__message">Loading your exams and performance data...</p>
+    <div class="dashboard-loader__progress" aria-hidden="true"><span></span></div>
+  </div>
+
+  <div class="dashboard-app" id="dashboardApp" aria-hidden="true">
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <div class="d-flex min-vh-100">
     <!-- ========== SIDEBAR ========== -->
@@ -312,6 +504,7 @@
       </div>
     </main>
   </div>
+  </div>
 
   <div class="modal fade" id="examPasswordModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Enter exam room</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><form id="examPasswordForm"><div class="modal-body"><p class="text-slate-500 small" id="examPasswordDescription">Enter the 4-digit room password to begin.</p><input type="hidden" id="selectedExamId"><input type="password" name="password" class="form-control" inputmode="numeric" maxlength="4" required placeholder="Room password"><p class="text-danger small mt-2" id="examPasswordError" hidden></p></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" style="background:#f15a22;border-color:#f15a22;">Start examination</button></div></form></div></div>
@@ -341,6 +534,15 @@
 
     // ========== ORIGINAL API LOGIC (connections unchanged) ==========
     const API_BASE_URL = CBT.API_BASE_URL;
+    const dashboardLoader = document.getElementById('dashboardLoader');
+    const dashboardApp = document.getElementById('dashboardApp');
+
+    function finishDashboardLoading() {
+      dashboardApp.classList.add('is-ready');
+      dashboardApp.setAttribute('aria-hidden', 'false');
+      dashboardLoader.classList.add('is-hidden');
+      document.body.classList.remove('dashboard-is-loading');
+    }
 
     (async () => {
       try {
@@ -432,6 +634,8 @@
             </div>
           </div>
         `;
+      } finally {
+        finishDashboardLoading();
       }
     })();
 
